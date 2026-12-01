@@ -2,7 +2,7 @@
 #define GAME_CD_H
 
 /*
- * GAME.EXE CD and VSync state (src/game/cd_memory.c, WIP names): the root-counter
+ * GAME.EXE CD and VSync state (src/game/cd/cd.c, WIP names): the root-counter
  * frame counters, the CD event ids, a ring of 24 0x2c-byte CD read requests
  * with its write and read pointers, and the table of archive files whose
  * sector index the loader keeps. One aggregate: the module reaches the

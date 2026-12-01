@@ -2,7 +2,7 @@
 #define GAME_PLAYER_H
 
 /*
- * GAME.EXE player state functions (src/game/player_runtime.c) over the player
+ * GAME.EXE player state functions (src/units/game/player_runtime.c) over the player
  * record cur_avatar_status (game/data.h). Signatures follow the call sites
  * reconstructed so far.
  */
