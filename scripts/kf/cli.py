@@ -268,6 +268,11 @@ def parser() -> argparse.ArgumentParser:
         help="alias for build; --compare-only inspects existing EXEs",
     )
     link_parser.add_argument("link_args", nargs=argparse.REMAINDER)
+    layout_parser = subs.add_parser(
+        "layout", add_help=False,
+        help="source layout: token snapshot/verify, apply units_map.tsv, rewrite-paths",
+    )
+    layout_parser.add_argument("layout_args", nargs=argparse.REMAINDER)
     return root
 
 
@@ -293,6 +298,10 @@ def main(argv: list[str] | None = None) -> int:
         from scripts.kf.executable import main as link_main
 
         return link_main(raw[1:])
+    if raw and raw[0] == "layout":
+        from scripts.kf.layout import main as layout_main
+
+        return layout_main(raw[1:])
     args = parser().parse_args(raw)
     try:
         if args.command == "init":
