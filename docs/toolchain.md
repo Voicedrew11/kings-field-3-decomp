@@ -129,12 +129,13 @@ nothing else distinguishes it from the pinned compiler. The evidence:
   on the FSF 2.6.0 tarball. Without the patch (`.#gcc260SourceBuild`) it emits
   assembly identical, file for file, to `cc1psx-260` (the Decompals 0.17
   binary) for all 75 C units; with it (`.#cc1psx260r`) 73 units are identical
-  and in `render.c` and `object4c.c` only `0x8003daec` and `0x800533e8`
+  and in the units then named `render.c` and `object4c.c` (now `display.c`
+  and `effect_runtime.c`) only `0x8003daec` and `0x800533e8`
   change. Both builds are bit-reproducible (`nix build --rebuild`).
 - **Against retail** (`kf try` listings, every claimed function, 1,076):
   every function that is exact under `CC1PSX.EXE` stays exact, with the same
   listing, under `cc1psx-260r` (GAME, OPEN 34, END 13, PSX 1, FDAT 437).
-  GAME gains `0x8003daec` (with the newest `render.c`), `0x800533e8` (with
+  GAME gains `0x8003daec` (with its current source), `0x800533e8` (with
   its fourth parameter an `int`, passed straight to the callees) and the
   `.text` addend of `0x80040830`, which follows `0x8003daec`'s size. No other
   function's listing or score moves.
@@ -204,7 +205,7 @@ remain inspectable. It does not reach the linked executable.
 
 `config/units.toml` keeps `gcc260-o2-g8` and `gcc260-o2-g0`, the latter for
 translation units whose globals are all reached through `lui`/low pairs
-(every FDAT module, `game.save_data`); each is proven for the units that
+(every FDAT module, `game.card_payload`); each is proven for the units that
 match under it: 95 GAME, 20 OPEN and 5 END game functions use `$gp`
 and the rest do not, so both settings occur. GAME's units use
 `gcc260r-o2-g8` and `gcc260r-o2-g0`, the same settings with `cc1psx-260r`
