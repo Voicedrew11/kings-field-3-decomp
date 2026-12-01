@@ -87,7 +87,7 @@ def find_function(name: str, image: str | None = None,
     """The bindings.tsv row of function NAME (unit, source fragment, line).
 
     IMAGE (a key such as `fdat_011` or an image name) picks one image when a
-    shared fragment (src/fdat/shared/*.inc) defines NAME in several.
+    shared fragment (src/maps/common/*.c) defines NAME in several.
     """
     if not bindings.is_file():
         raise ValueError(f"{bindings}: missing; run `kf analyze` first (delink writes it)")

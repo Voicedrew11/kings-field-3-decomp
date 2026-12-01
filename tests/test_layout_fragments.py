@@ -136,34 +136,28 @@ class FragmentRuleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "must be src/units/game/sample.c"):
                 _check_wrapper_path(Path("u"), "game.sample", "GAME.EXE",
                                     Path("src/game/sample.c"))
-            # Every unit has its wrapper, except the FDAT units (stage 4),
-            # which keep their old source until their stage, but a wrapper
-            # must be named right.
+            # Every unit has its wrapper (layout stages 2-4), the FDAT
+            # overlay units included, and a wrapper must be named right.
             with self.assertRaisesRegex(ValueError, "must be src/units/game/display.c"):
                 _check_wrapper_path(Path("u"), "game.display", "GAME.EXE",
                                     Path("src/game/display.c"))
-            _check_wrapper_path(Path("u"), "fdat_047.main", "FDAT_047.BIN",
-                                Path("src/fdat/fdat_047.c"))
+            with self.assertRaisesRegex(ValueError, "must be src/units/fdat_047/main.c"):
+                _check_wrapper_path(Path("u"), "fdat_047.main", "FDAT_047.BIN",
+                                    Path("src/fdat/fdat_047.c"))
             with self.assertRaisesRegex(ValueError, "must be src/units/fdat_047/main.c"):
                 _check_wrapper_path(Path("u"), "fdat_047.main", "FDAT_047.BIN",
                                     Path("src/units/fdat_047/fdat_047.c"))
 
     def test_repository_units_follow_the_wrapper_rule(self) -> None:
-        # The rule is on: every unit but the FDAT ones (exempt until layout
-        # stage 4) has its wrapper: the 18 whole units moved in stage 2 and
-        # the 9 split in stage 3; the 28 FDAT units still have old sources.
+        # The rule is on and every unit has its wrapper: the 18 whole units
+        # moved in stage 2, the 9 split in stage 3 and the 28 FDAT overlay
+        # units moved in stage 4.
         manifest = load()
-        wrapped, exempt = [], []
         for unit in manifest.units:
             _check_wrapper_path(Path("u"), unit.unit, unit.image, Path(unit.source),
                                 require=True)
-            if Path(unit.source).as_posix().startswith("src/units/"):
-                wrapped.append(unit.unit)
-            else:
-                exempt.append(unit.unit)
-        self.assertEqual(len(wrapped), 18 + 9)
-        self.assertTrue(all(name.startswith("fdat_") for name in exempt))
-        self.assertEqual(len(exempt), 28)
+            self.assertTrue(Path(unit.source).as_posix().startswith("src/units/"), unit.unit)
+        self.assertEqual(len(manifest.units), 18 + 9 + 28)
 
     def test_path_length_limit_comes_from_the_assembler_probe(self) -> None:
         paths = ['src/game/a.c', 'src/maps/059_first_level_of_the_royal_cemetery/map.c']

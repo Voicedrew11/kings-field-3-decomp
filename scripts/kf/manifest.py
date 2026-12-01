@@ -35,13 +35,10 @@ LANGUAGE_SUFFIXES = {
 }
 
 # Unit sources live at src/units/<image key>/<unit suffix>.c, so the path is
-# the unit name. Layout stages 2 and 3 moved every unit there except the FDAT
-# overlay units, which keep their old source until their stage (a test
-# manifest with sources elsewhere is exempt).
+# the unit name (layout stages 2-4 moved every unit there; a test manifest with
+# sources elsewhere is exempt).
 REQUIRE_UNIT_WRAPPERS = True
 UNIT_WRAPPER_ROOT = "src/units"
-# TODO(layout stage 4): the FDAT overlay units (maps/).
-PENDING_WRAPPER_IMAGE_PREFIX = "FDAT_"
 
 
 def _max_source_path() -> int:
@@ -435,7 +432,7 @@ def _fragment_users(path: Path, rows: list[tuple[str, str, Path]]) -> dict[Path,
     once; and an image compiles a fragment in at most one of its units (a
     second copy would define its functions and data twice in one program).
     One unit in each of several images may include the same fragment, as the
-    FDAT units include src/fdat/shared/*.inc.
+    FDAT units include src/maps/common/*.c.
     """
     sources = {source.resolve(): name for name, _image, source in rows}
     users: dict[Path, list[str]] = {}
@@ -470,17 +467,14 @@ def _check_wrapper_path(path: Path, name: str, image: str, source: Path, *,
 
     REQUIRE (default REQUIRE_UNIT_WRAPPERS) applies the rule to every unit;
     otherwise only to sources already under src/units/ (a test manifest with
-    sources elsewhere, or the repository before layout stage 2). A unit still
-    waiting for its own stage (the FDAT images) keeps its old source until
-    then, but once under src/units/ it follows the rule.
+    sources elsewhere, or the repository before layout stage 2).
     """
     if require is None:
         require = REQUIRE_UNIT_WRAPPERS
     key = image_key(image)
     stem = name[len(key) + 1:] if name.startswith(f"{key}.") else name
     expected = f"{UNIT_WRAPPER_ROOT}/{key}/{stem}{source.suffix}"
-    pending = image.startswith(PENDING_WRAPPER_IMAGE_PREFIX)
-    if not source.as_posix().startswith(f"{UNIT_WRAPPER_ROOT}/") and (pending or not require):
+    if not (require or source.as_posix().startswith(f"{UNIT_WRAPPER_ROOT}/")):
         return
     if source.as_posix() != expected:
         raise ValueError(f"{path}: unit {name!r} source {source.as_posix()} must be {expected}")
@@ -665,7 +659,7 @@ def load(
             # that image's own identity tables, so the addresses stay
             # image-qualified while the C text is written once. A source only
             # this unit lists (one that includes shared fragments, such as the
-            # src/fdat/shared/*.inc bodies) still claims its own image's
+            # src/maps/common/*.c bodies) still claims its own image's
             # read-only ranges.
             if (rodata_claims or sdata_claims) and source_users[str(row["source"])] > 1:
                 raise ValueError(
