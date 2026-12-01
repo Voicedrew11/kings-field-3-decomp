@@ -45,7 +45,6 @@ PENDING_SPLIT_UNITS = frozenset({
     "game.cd_memory",
     "game.menu_root",
     "game.player_runtime",
-    "game.view",
     "game.display",
     "game.map_object",
     "game.actor_runtime",
