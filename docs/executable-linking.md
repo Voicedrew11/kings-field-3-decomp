@@ -114,7 +114,7 @@ its units compile `-G0`. A partially claimed module is reported `partial` like
 a partial program. `kf link --compare-only` compares a module's file bytes
 strictly (header size 0) and keeps it out of the island report.
 
-All 28 modules are claimed whole (`src/fdat/fdat_nnn.c`), every function in
+All 28 modules are claimed whole (`src/maps/NNN_<area>/map.c`), every function in
 them is exact, and all 28 relink byte-identically, checksum frame included
 (`kf link --compare-only`: 0 file bytes differ). That proves the module link
 model: one compilation unit per module, `.rdata` (the handler table, then the

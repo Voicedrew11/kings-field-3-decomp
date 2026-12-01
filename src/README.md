@@ -9,14 +9,16 @@ must stay ahead of its code, and the `#include`s of its code in link order), and
 - `frontend/title/`: OPEN.EXE (logo, attract movies, title screen); `frontend/ending/`: END.EXE (closing movies);
 - `game/<subsystem>/`: GAME.EXE, one folder per subsystem (`core/`, `cd/`, `input/`, `sound/`, `math/`, `map/`,
   `save/`, `collision/`, `world/`, `model/`, `anim/`, `gfx/`, `ui/`, `menu/`, `player/`, `actor/`, `effect/`,
-  `map_object/`, `event/`).
+  `map_object/`, `event/`);
+- `maps/NNN_<area>/`: the FDAT.T area module (overlay) NNN of each area, `maps/common/`: the bodies several of them
+  share ([maps/README.md](maps/README.md)).
 
 An object whose code spans several subsystems is split into fragments, one per subsystem piece, and its wrapper
 includes them in order (`units/game/display.c` includes fifteen, from `game/model/tmd.c` to
-`game/ui/transition_image.c`); the other objects include one file each. Every unit outside FDAT has its wrapper.
+`game/ui/transition_image.c`); the other objects include one file each, and an area module's `map.c` includes the
+`maps/common/` bodies it shares at their retail positions. Every unit has its wrapper.
 
-Not moved yet: the FDAT area modules `fdat/fdat_NNN.c` with the bodies several of them share in `fdat/shared/*.inc`
-(they move to `maps/` next), and the OPEN and END headers `open/open.h` and `end/end.h`.
+Not moved yet: the OPEN and END headers `open/open.h` and `end/end.h` (with the headers under `include/`, next).
 
 A `.c` file is a unit source or a fragment one unit source includes, never both, and every `.c` file here is one of
 them (`kf configure` checks it). See [the build system](../docs/build-system.md).

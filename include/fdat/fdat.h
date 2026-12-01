@@ -7,8 +7,8 @@
  * (asset_status.handlers). A module calls GAME.EXE's functions and reads its
  * data in place, so it spells them with their GAME.EXE identities.
  *
- * A body that several modules repeat is one fragment under src/fdat/shared/,
- * included at its place in each module's source and named after its
+ * A body that several modules repeat is one fragment under src/maps/common/,
+ * included at its place in each module's map.c and named after its
  * function. That function carries one shared identity name in every module,
  * and the module units bind their claims by name.
  */
@@ -50,17 +50,17 @@ extern s32 light_flicker_step;
  */
 void event_map_object_interact(MapObject *obj, ...);
 
-/* src/fdat/shared/light_blend_records.inc (4 modules) */
+/* src/maps/common/light_blend_records.c (4 modules) */
 void light_blend_records(LightSourceRecord *from, LightSourceRecord *to, LightSourceRecord *out, s32 t);
-/* src/fdat/shared/area_interact_item_containers.inc (slot 0 in 17 modules) */
+/* src/maps/common/area_interact_item_containers.c (slot 0 in 17 modules) */
 void area_interact_item_containers(VECTOR *pos, SVECTOR *angle);
-/* src/fdat/shared/area_use_item_notify_no_target.inc (slot 2 in 2 modules) */
+/* src/maps/common/area_use_item_notify_no_target.c (slot 2 in 2 modules) */
 void area_use_item_notify_no_target(VECTOR *pos, SVECTOR *angle, s32 item);
-/* src/fdat/shared/area_disable_actor_range.inc (2 modules) */
+/* src/maps/common/area_disable_actor_range.c (2 modules) */
 void area_disable_actor_range(s32 index, s32 count);
-/* src/fdat/shared/area_actor_target_check_approach_range.inc (slot 16 in 2 modules) */
+/* src/maps/common/area_actor_target_check_approach_range.c (slot 16 in 2 modules) */
 s32 area_actor_target_check_approach_range(u8 *script, s32 dist);
-/* src/fdat/shared/area_update_actor_target_fade_approach.inc (slot 17 in 2 modules) */
+/* src/maps/common/area_update_actor_target_fade_approach.c (slot 17 in 2 modules) */
 void area_update_actor_target_fade_approach(void);
 
 #endif

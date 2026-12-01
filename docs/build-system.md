@@ -260,9 +260,9 @@ defines = ["KF_OPEN"]
 - A source only one unit lists may still bind by name and claim its image's
   `RODATA()`/`SDATA()` ranges: the ranges belong to that image, while the
   functions of the `.inc` fragments it includes resolve through the image's
-  identities. The FDAT modules use this (one `src/fdat/fdat_nnn.c` per
+  identities. The FDAT modules use this (one `src/maps/NNN_<area>/map.c` per
   module, `bind = "name"`): a body several modules repeat is one fragment in
-  `src/fdat/shared/`, its claim spelled with the address of the first module
+  `src/maps/common/`, its claim spelled with the address of the first module
   that has it, and its function carries that one shared identity name
   (for example `area_interact_item_containers`) in every module's
   `function_identities.tsv` rows.

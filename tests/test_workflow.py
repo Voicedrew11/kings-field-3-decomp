@@ -100,8 +100,9 @@ class ManifestTests(unittest.TestCase):
         units = [unit for unit in manifest.units if unit.unit == "fdat_047.main"]
         self.assertTrue(units)
         self.assertEqual(graph._fragment_inputs(units), [
-            "src/fdat/shared/area_disable_actor_range.inc",
-            "src/fdat/shared/area_interact_item_containers.inc",
+            "src/maps/047_path_of_thieves/map.c",
+            "src/maps/common/area_disable_actor_range.c",
+            "src/maps/common/area_interact_item_containers.c",
         ])
 
     def test_repository_manifest_has_valid_reconstruction_units(self) -> None:
