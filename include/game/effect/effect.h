@@ -11,8 +11,8 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/data.h>
-#include <game/player.h>
+#include <game/core/data.h>
+#include <game/player/player.h>
 
 /* Effect.type of a free record. */
 #define EFFECT_FREE 0xff

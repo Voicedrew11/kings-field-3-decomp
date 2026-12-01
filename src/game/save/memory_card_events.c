@@ -12,12 +12,12 @@
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
 #include <psyq/convert.h>
-#include <game/card.h>
-#include <game/cd.h>
-#include <game/memory.h>
-#include <game/data.h>
-#include <game/funcs.h>
-#include <game/scene.h>
+#include <game/save/card.h>
+#include <game/cd/cd.h>
+#include <game/core/memory.h>
+#include <game/core/data.h>
+#include <game/core/funcs.h>
+#include <game/map/scene.h>
 
 #define SAVE_SLOTS 15
 

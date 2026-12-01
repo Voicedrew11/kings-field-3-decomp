@@ -10,9 +10,9 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/sound.h>
-#include <game/actor.h>
-#include <game/misc.h>
+#include <game/sound/sound.h>
+#include <game/actor/actor.h>
+#include <game/core/misc.h>
 
 ADDRESS(0x8005bd34, 0x24)
 void audio_play_sound_16(void)

@@ -162,11 +162,11 @@ class ClaimScanTests(unittest.TestCase):
             second = root / 'game/anim/anim.c'
             nested = root / 'game/anim/anim_list.c'
             wrapper.write_text('#include <kf/lib/address.h>\n'
-                               '#include <game/render.h>\n'
+                               '#include <game/gfx/render.h>\n'
                                'RODATA(0x80011000, 0x10)\n'
                                '#include "../../game/gfx/display.c"\n'
                                '#include "../../game/anim/anim.c"\n')
-            first.write_text('#include <game/render.h>\n'
+            first.write_text('#include <game/gfx/render.h>\n'
                              'ADDRESS(0x80010000, 0x10)\nvoid gfx_init(void) {}\n')
             second.write_text('ADDRESS(0x80010010, 0x10)\nvoid anim_first(void) {}\n'
                               '#include "anim_list.c"\n'

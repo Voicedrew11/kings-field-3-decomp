@@ -10,9 +10,9 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/data.h>
-#include <game/player.h>
-#include <game/collision.h>
+#include <game/core/data.h>
+#include <game/player/player.h>
+#include <game/collision/collision.h>
 
 /* A script record's fields past the id and chances depend on the id (WIP view). */
 #define SCRIPT_U16(script, offset) (*(u16 *)((script) + (offset)))

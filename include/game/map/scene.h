@@ -7,7 +7,7 @@
  * and the shift that moves every object when the area origin changes.
  */
 #include <kf/lib/types.h>
-#include <game/data.h>
+#include <game/core/data.h>
 
 /* The loaded FDAT module's handler table and the FDAT window base. */
 extern u32 fdat_window_handlers;

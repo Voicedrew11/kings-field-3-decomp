@@ -2,7 +2,7 @@
  * GAME.EXE: the game state a memory card save holds (KF2's card_payload
  * functions, which close KF2's event_pose_interpolate.c; a TU of their own
  * here): card_payload_capture_game_state copies it into the save data
- * (SaveData, game/card.h) and card_payload_restore_game_state copies it back.
+ * (SaveData, game/save/card.h) and card_payload_restore_game_state copies it back.
  * Every global is reached through lui/low pairs, the menu's .sdata cursors
  * included, so the unit is -G0.
  * Part of GAME.EXE object game.card_payload (src/units/game/card_payload.c).
@@ -12,11 +12,11 @@
 #include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
-#include <game/card.h>
-#include <game/data.h>
-#include <game/render.h>
-#include <game/menu.h>
-#include <game/funcs.h>
+#include <game/save/card.h>
+#include <game/core/data.h>
+#include <game/gfx/render.h>
+#include <game/menu/menu.h>
+#include <game/core/funcs.h>
 
 /* Copies the game state into the save data at data. */
 ADDRESS(0x8005f7bc, 0x814)

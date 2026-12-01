@@ -8,8 +8,8 @@
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
 #include <sys/types.h>
-#include <game/data.h>
-#include <game/misc.h>
+#include <game/core/data.h>
+#include <game/core/misc.h>
 
 /* Builds the ConversationRecord records and an empty run of count slots for each, then marks slots 0-3 of id
  * 0x20. */

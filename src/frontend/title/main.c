@@ -15,7 +15,7 @@
 #include <psyq/audio.h>
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
-#include "../../open/open.h"
+#include <frontend/title/open.h>
 
 /* PSX.EXE's next-program byte and the mailbox bytes after it (see src/boot/main.c). */
 #define NEXT_PROGRAM_BYTE ((u8 *)0x800102f0)

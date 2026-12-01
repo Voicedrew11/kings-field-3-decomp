@@ -15,19 +15,19 @@
 #include <psyq/press.h>
 #include <psyq/kernel.h>
 #include <MALLOC.H>
-#include <game/sound.h>
-#include <game/data.h>
-#include <game/memory.h>
-#include <game/image.h>
-#include <game/scene.h>
-#include <game/render.h>
-#include <game/actor.h>
-#include <game/effect.h>
-#include <game/misc.h>
-#include <game/map_object.h>
-#include <game/funcs.h>
-#include <game/card.h>
-#include <game/player.h>
+#include <game/sound/sound.h>
+#include <game/core/data.h>
+#include <game/core/memory.h>
+#include <game/cd/cd_stream.h>
+#include <game/map/scene.h>
+#include <game/gfx/render.h>
+#include <game/actor/actor.h>
+#include <game/effect/effect.h>
+#include <game/core/misc.h>
+#include <game/map_object/map_object.h>
+#include <game/core/funcs.h>
+#include <game/save/card.h>
+#include <game/player/player.h>
 
 /*
  * PSX.EXE's next-program byte (0 OPEN, 1 GAME, 2 END) and the mailbox byte

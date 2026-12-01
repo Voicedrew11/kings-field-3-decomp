@@ -11,11 +11,11 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/math.h>
-#include <game/memory.h>
-#include <game/cd.h>
-#include <game/collision.h>
-#include <game/data.h>
+#include <game/math/math.h>
+#include <game/core/memory.h>
+#include <game/cd/cd.h>
+#include <game/collision/collision.h>
+#include <game/core/data.h>
 
 /* Ordering table depth: draw functions only link primitives whose depth is
  * inside 1..OT_LENGTH-1. */
@@ -537,7 +537,7 @@ void render_map_cell_object(MapLayer *layer, SVECTOR *pos, u8 flags);
 void render_map_cell_layers(s32 x, s32 z, u8 flags);
 
 /* Callees outside the render modules; signatures from these call sites
- * (game/math.h, game/memory.h and game/cd.h declare the others). */
+ * (game/math/math.h, game/core/memory.h and game/cd/cd.h declare the others). */
 void render_enqueue_tmd_subdivided(u16 part);
 void render_enqueue_blended_tmd(u16 part, s32 depth, s32 mode);
 void render_enqueue_distant_tmd(u16 part, s32 depth, s32 shift, s32 dist);

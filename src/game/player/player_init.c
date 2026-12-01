@@ -10,22 +10,22 @@
 #include <psyq/sdk.h>
 #include <stdarg.h>
 #include <psyq/libc.h>
-#include <game/math.h>
-#include <game/sound.h>
-#include <game/render.h>
-#include <game/data.h>
-#include <game/menu.h>
-#include <game/effect.h>
-#include <game/misc.h>
-#include <game/map_object.h>
-#include <game/funcs.h>
-#include <game/player.h>
-#include <game/actor.h>
-#include <game/scene.h>
+#include <game/math/math.h>
+#include <game/sound/sound.h>
+#include <game/gfx/render.h>
+#include <game/core/data.h>
+#include <game/menu/menu.h>
+#include <game/effect/effect.h>
+#include <game/core/misc.h>
+#include <game/map_object/map_object.h>
+#include <game/core/funcs.h>
+#include <game/player/player.h>
+#include <game/actor/actor.h>
+#include <game/map/scene.h>
 #include <kf/lib/null.h>
-#include <game/collision.h>
+#include <game/collision/collision.h>
 #include <psyq/audio.h>
-#include <game/memory.h>
+#include <game/core/memory.h>
 
 /* The eye position and view angles the renderer takes. */
 ADDRESS(0x8002b330, 0x78)

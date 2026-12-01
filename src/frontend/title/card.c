@@ -10,7 +10,7 @@
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
 #include <psyq/convert.h>
-#include "../../open/open.h"
+#include <frontend/title/open.h>
 
 #define SAVE_SLOTS 15
 

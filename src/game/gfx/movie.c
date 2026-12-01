@@ -17,13 +17,13 @@
 #include <psyq/press.h>
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
-#include <game/sound.h>
-#include <game/data.h>
-#include <game/render.h>
-#include <game/misc.h>
-#include <game/player.h>
-#include <game/memory.h>
-#include <game/cd.h>
+#include <game/sound/sound.h>
+#include <game/core/data.h>
+#include <game/gfx/render.h>
+#include <game/core/misc.h>
+#include <game/player/player.h>
+#include <game/core/memory.h>
+#include <game/cd/cd.h>
 
 /* Polling bound of the stream waits. */
 #define WAIT_TIME 0x800000

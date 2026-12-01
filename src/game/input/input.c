@@ -9,16 +9,16 @@
 #include <psyq/audio.h>
 #include <psyq/libc.h>
 #include <psyq/kernel.h>
-#include <game/sound.h>
-#include <game/data.h>
-#include <game/cd.h>
-#include <game/memory.h>
-#include <game/render.h>
-#include <game/card.h>
-#include <game/player.h>
-#include <game/menu.h>
-#include <game/misc.h>
-#include <game/funcs.h>
+#include <game/sound/sound.h>
+#include <game/core/data.h>
+#include <game/cd/cd.h>
+#include <game/core/memory.h>
+#include <game/gfx/render.h>
+#include <game/save/card.h>
+#include <game/player/player.h>
+#include <game/menu/menu.h>
+#include <game/core/misc.h>
+#include <game/core/funcs.h>
 
 ADDRESS(0x800279a4, 0x34)
 s32 input_read_mark_active(void)

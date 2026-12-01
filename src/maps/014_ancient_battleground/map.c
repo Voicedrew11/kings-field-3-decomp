@@ -10,9 +10,9 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/data.h>
-#include <game/render.h>
-#include <fdat/fdat.h>
+#include <game/core/data.h>
+#include <game/gfx/render.h>
+#include <maps/fdat.h>
 
 void area_set_light_blend(u8 n);
 void area_handler_noop(void);

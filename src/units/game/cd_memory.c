@@ -19,7 +19,7 @@
  * fragment keeps its own macros; none is shared. Kept with a neighbour: the
  * empty func_8001a62c ends cd/cd.c.
  */
-/* The CD state's VSync counter is volatile only here (see game/cd.h). */
+/* The CD state's VSync counter is volatile only here (see game/cd/cd.h). */
 #define GAME_CD_MODULE
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -27,14 +27,14 @@
 #include <psyq/sdk.h>
 #include <psyq/cd.h>
 #include <psyq/kernel.h>
-#include <game/cd.h>
-#include <game/image.h>
+#include <game/cd/cd.h>
+#include <game/cd/cd_stream.h>
 #include <MALLOC.H>
-#include <game/memory.h>
+#include <game/core/memory.h>
 #include <psyq/libc.h>
-#include <game/sound.h>
-#include <game/data.h>
-#include <game/funcs.h>
+#include <game/sound/sound.h>
+#include <game/core/data.h>
+#include <game/core/funcs.h>
 
 RODATA(0x8001108c, 0x21)
 SDATA(0x8009c220, 0xb)

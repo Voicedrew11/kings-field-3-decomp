@@ -7,7 +7,7 @@
  */
 #include <kf/lib/types.h>
 #include <sys/types.h>
-#include <game/data.h>
+#include <game/core/data.h>
 
 /* One record of an area's MapObject placement table (map_object_initialize_from_placements reads 350). */
 typedef struct MapObjectPlacement {

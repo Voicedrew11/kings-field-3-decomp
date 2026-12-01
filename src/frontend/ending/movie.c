@@ -11,7 +11,7 @@
 #include <psyq/sdk.h>
 #include <psyq/audio.h>
 #include <psyq/press.h>
-#include "../../end/end.h"
+#include <frontend/ending/end.h>
 
 /* Polling bound of the stream waits. */
 #define WAIT_TIME 0x800000

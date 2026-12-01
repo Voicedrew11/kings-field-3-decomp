@@ -74,7 +74,8 @@ typedef struct MenuList {
     u8 unk34[4];
 } MenuList;
 
-/* menu_root.c */
+/* src/game/menu/menu_root.c; the three words below are defined in the object's wrapper,
+ * src/units/game/menu_root.c */
 void menu_run_pause_screen(void);
 s32 menu_run_root_controller(void);
 void menu_draw_location_number(void);
@@ -244,6 +245,7 @@ extern s32 menu_item_model_read_sectors;
 extern s32 menu_item_model_read_id;
 extern s32 menu_option_pulse_frame;
 
-/* The menu .sbss words (0x8009c374..0x8009c3a7) are statics of menu_root.c. */
+/* The menu .sbss words (0x8009c374..0x8009c3a7) are statics of the game.menu_root object
+ * (src/units/game/menu_root.c). */
 
 #endif

@@ -1097,8 +1097,8 @@ def apply(map_path: Path, root: Path = REPO, *, units: list[str] | None = None,
 # --------------------------------------------------------------------------
 
 # ---- KF3 tables (data only: the code below reads nothing else KF3-specific).
-# Folder names and the image.h rename await the group's decisions (plan
-# section 9, Q2 and Q6); changing them is an edit to these tables.
+# Folder names and the image.h -> cd/cd_stream.h rename are the group's
+# decisions of 2026-12-01 (plan section 9, Q2 and Q6).
 
 # Pre-layout source directories under src/ and the image their files belong
 # to. A cited `src/<dir>/<name>.c` (or `.inc`) is a source citation. `fdat`

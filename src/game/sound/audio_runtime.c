@@ -3,7 +3,7 @@
  * background sequence, positional and plain sound effects, and VAB bank loading
  * through CD read requests. It references no small data, so -G8 and -G0 compile
  * it alike; the CD request pointers it reads are members of the CD state
- * aggregate (game/cd.h), reached absolutely either way.
+ * aggregate (game/cd/cd.h), reached absolutely either way.
  * Part of GAME.EXE object game.audio_runtime (src/units/game/audio_runtime.c).
  */
 #include <kf/lib/address.h>
@@ -13,11 +13,11 @@
 #include <psyq/audio.h>
 #include <psyq/kernel.h>
 #include <LIBSPU.H>
-#include <game/math.h>
-#include <game/sound.h>
-#include <game/cd.h>
-#include <game/data.h>
-#include <game/funcs.h>
+#include <game/math/math.h>
+#include <game/sound/sound.h>
+#include <game/cd/cd.h>
+#include <game/core/data.h>
+#include <game/core/funcs.h>
 
 DATA(0x801b09fc, 0x1ae8, ".bss")
 SoundState sound_status;

@@ -13,30 +13,30 @@
  * and the module units bind their claims by name.
  */
 
-/* Marks the declarations whose FDAT view differs from GAME.EXE's (game/actor.h). */
+/* Marks the declarations whose FDAT view differs from GAME.EXE's (game/actor/actor.h). */
 #define FDAT_MODULE
 #include <kf/lib/null.h>
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/data.h>
-#include <game/funcs.h>
-#include <game/math.h>
-#include <game/sound.h>
-#include <game/image.h>
-#include <game/cd.h>
-#include <game/render.h>
-#include <game/player.h>
-#include <game/actor.h>
-#include <game/misc.h>
-#include <game/menu.h>
-#include <game/map_cell_pattern.h>
-#include <game/map_object.h>
+#include <game/core/data.h>
+#include <game/core/funcs.h>
+#include <game/math/math.h>
+#include <game/sound/sound.h>
+#include <game/cd/cd_stream.h>
+#include <game/cd/cd.h>
+#include <game/gfx/render.h>
+#include <game/player/player.h>
+#include <game/actor/actor.h>
+#include <game/core/misc.h>
+#include <game/menu/menu.h>
+#include <game/map/map_cell_pattern.h>
+#include <game/map_object/map_object.h>
 
 /* The table at the module's first byte (WIP layout). */
 typedef struct FdatHeader {
     s32 id;                 /* +0x00: 5, 6, ... 0x20, one per module */
-    FdatHandlers handlers;  /* +0x04: asset_status.handlers points here (game/data.h) */
+    FdatHandlers handlers;  /* +0x04: asset_status.handlers points here (game/core/data.h) */
     s32 unk84;              /* +0x84: id + 0x20 in every module */
 } FdatHeader;
 
@@ -46,7 +46,7 @@ extern s32 light_flicker_step;
 /*
  * GAME.EXE function the modules call (game.event_pose_interpolate; no GAME header
  * prototype yet). Varargs: with obj NULL it takes the object index from the
- * second argument. event_target_stream_execute comes from game/misc.h.
+ * second argument. event_target_stream_execute comes from game/core/misc.h.
  */
 void event_map_object_interact(MapObject *obj, ...);
 
