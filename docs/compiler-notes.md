@@ -817,14 +817,15 @@ evidence of `volatile`.
 
 ## FDAT modules
 
-Each module is one `-G0` translation unit (`src/maps/NNN_<area>/map.c`) that reads
-GAME's small data with `lui`/low pairs. Its `.rdata` comes first: the
-`const FdatHeader` handler table at the origin, then the jump tables in
-function order with a zero word where `.align 3` needs one; `.text` and
-`.data` follow without padding. Bodies shared by several modules live in
-`src/maps/common/*.c` and are compiled into each. FDAT units see some GAME
-functions without prototypes (`FDAT_MODULE`), because FDAT call sites pass
-raw words where GAME narrows. The link and the archive frame are in
+Each module is one `-G0` translation unit (wrapper `src/units/fdat_nnn/main.c`,
+code `src/maps/NNN_<area>/map.c`) that reads GAME's small data with `lui`/low
+pairs. Its `.rdata` comes first: the `const FdatHeader` handler table at the
+origin, then the jump tables in function order with a zero word where `.align 3`
+needs one; `.text` and `.data` follow without padding. Bodies shared by several
+modules live in `src/maps/common/*.c`, which each module's `map.c` includes at
+its retail position. FDAT units see some GAME functions without prototypes
+(`FDAT_MODULE`), because FDAT call sites pass raw words where GAME narrows. The
+link and the archive frame are in
 [executable-linking.md](executable-linking.md#fdat-modules).
 
 ## Verification traps

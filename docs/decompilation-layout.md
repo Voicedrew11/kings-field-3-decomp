@@ -28,34 +28,35 @@ directly; those calls are cross-image references that stay unmodeled targets
 until `GAME.EXE`'s owner is linked against the module. Each module starts
 with its id (5 to `0x20`), 32 handler pointers, and the id plus `0x20` at
 `0x84`; `GAME.EXE` calls the handlers through that table. The modules use
-`GAME.EXE`'s `$gp` (`0x8009C214`). Linking a module is refused until the
-module link is modeled.
+`GAME.EXE`'s `$gp` (`0x8009C214`). `kf build` links each module on its own,
+as a raw archive entry whose references into `GAME.EXE` resolve to that
+program's identity addresses
+([the linking guide](executable-linking.md#fdat-modules)).
 
 Every authoritative address is keyed by `(image, va)`. One objdiff project
-groups the independent object pairs under the image keys (`psx/`, `game/`,
-`open/`, `end/`, `fdat_002/`, ...); equal addresses do not collide between
-object pairs. A symbol, relocation, or function must never be joined across
-images by address alone.
+names each independent object pair `<image key>/<unit suffix>` (`psx/main`,
+`game/display`, `fdat_002/main`, ...), so equal addresses do not collide
+between object pairs. A symbol, relocation, or function must never be joined
+across images by address alone.
 
-The repository still shares everything that should be shared:
+The repository shares everything that should be shared:
 
 - the pinned Psy-Q SDK and separate GNU/maspsx analysis route;
 - platform headers, Sony library declarations, and reconstructed types;
 - analysis scripts and Ghidra configuration;
 - evidence and naming conventions; and
-- source files proven byte-identical between programs.
+- source files proven byte-identical between images (the FDAT modules
+  repeat a common set of functions).
 
-The source tree is partitioned accordingly:
-
-```text
-src/
-  psx/       PSX.EXE-only reconstruction
-  game/      GAME.EXE-only reconstruction
-  open/      OPEN.EXE-only reconstruction
-  end/       END.EXE-only reconstruction
-  fdat_nnn/  one FDAT module's reconstruction
-  lib/       sources linked into more than one image (ADDRESS_AT claims)
-```
+Sources are laid out twice over. The code lives by program and subsystem:
+`src/boot/` (PSX), `src/frontend/title/` (OPEN), `src/frontend/ending/`
+(END), `src/game/<subsystem>/` (GAME) and `src/maps/NNN_<area>/` (FDAT, with
+`src/maps/common/` for the bodies the modules share). The retail objects are
+`src/units/<image key>/`, one wrapper per `config/units.toml` unit that
+includes its code fragments in link order
+([src/units/README.md](../src/units/README.md)). A fragment compiled into
+several images sits once, and its claims are bound by name in each
+([shared sources](build-system.md#shared-sources-across-images)).
 
 This is therefore 32 decomps in one: 32 link graphs and match scores, with
 one shared investigation and build environment.
@@ -74,13 +75,14 @@ order:
 Duplicate preferred names within one executable receive an address suffix.
 They do not need suffixes merely because another executable uses the same name.
 
-Data and relocation ownership will eventually be assigned to translation
-units. That ownership is not inferable from the linked image alone, so the
-initial pipeline deliberately carves one object per contiguous function. It is
-a calibration topology, not a claim that the original source had one-function
-files. Provider-identified Sony/Psy-Q functions never become reconstruction
-or objdiff units; every function in the Psy-Q text bands has a
-`functions_vendored.tsv` row (see
+Data and relocation ownership is not inferable from the linked image alone.
+Each unit's target object is carved from its claims: the contiguous function
+run, its `DATA()` definitions and its read-only ranges. Units are
+translation-unit hypotheses that data placement, read-only order and `-G`
+evidence support (the wrapper comments cite it); where only contiguity
+supports one, its wrapper says WIP. Provider-identified Sony/Psy-Q functions
+never become reconstruction or objdiff units; every function in the Psy-Q
+text bands has a `functions_vendored.tsv` row (see
 [the inventory](function-and-data-inventory.md#psy-q-library-text)).
 Functions with multiple fragments and no fragment-range manifest are withheld
 rather than guessed.

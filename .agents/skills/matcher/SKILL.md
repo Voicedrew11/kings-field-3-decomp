@@ -17,7 +17,10 @@ does not yet have a real residue corpus or proved historical compiler.
 
 1. Work in `nix develop` and select exactly one image.
 2. Confirm the retail image is hash-identical with `kf init`/`kf-retail-validate`.
-3. Treat `probe-gcc260-o2-g0` as a probe, not proven compiler attribution.
+3. Use the unit's profile from `config/units.toml` (`gcc260-o2-g8`/`-g0`,
+   Sony's CC1PSX; GAME units `gcc260r-o2-g8`/`-g0`, the reconstructed
+   `cc1psx-260r`); each stays a probe for a unit until that unit matches,
+   not proven compiler attribution.
 4. Rebuild the affected object; a Ninja no-op is not evidence after edits.
 5. Use static retail bytes and repository inventories. Do not run the game.
 
@@ -58,9 +61,12 @@ function keeps its own final verdict.
 3. Model MIPS-visible types: signed/unsigned byte and halfword loads, extension,
    comparison form, stack arguments, and structure offsets.
 4. Preserve branch/jump/return delay slots and explain load-delay scheduling.
-5. Claim the function with `ADDRESS(va, body_size)` in its module source
-   (identity spelling, ascending order, contiguous run), iterate with
-   `kf try --unit <unit>`, then record with `kf match --unit <unit>`.
+5. Claim the function with `ADDRESS(va, body_size)` above its definition in
+   the fragment that holds its address neighbours (`src/game/<subsystem>/`,
+   `src/maps/NNN_<area>/` ...; identity spelling, ascending order, contiguous
+   run; the unit's wrapper in `src/units/<image>/` lists the fragments in
+   link order). Iterate with `kf try --function <name>` (or
+   `kf try --unit <unit>`), then record with `kf match --unit <unit>`.
 6. Compare both objects from the first real divergence. Use objdiff plus raw
    MIPS disassembly and relocation tables; fuzzy percentage is insufficient.
 7. Change one source-level cause at a time unless composing independently
@@ -106,7 +112,9 @@ do not create a wall taxonomy or run permutation.
 - Prefer shared typed structs for proved object families. Do not retain casts,
   offset macros, volatile carriers, or inline assembly as codegen steering
   devices. Fake locals are allowed once types, referents, calls, and CFG agree.
-- Keep one function per unit until TU grouping is independently evidenced.
+- Keep the retail object boundaries of `config/units.toml` and the wrappers;
+  regroup code only between fragments, and prove a move token-neutral with
+  `kf layout verify` before the full build.
 
 ## Verify and hand off
 

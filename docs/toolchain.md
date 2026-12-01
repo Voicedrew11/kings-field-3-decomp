@@ -129,9 +129,9 @@ nothing else distinguishes it from the pinned compiler. The evidence:
   on the FSF 2.6.0 tarball. Without the patch (`.#gcc260SourceBuild`) it emits
   assembly identical, file for file, to `cc1psx-260` (the Decompals 0.17
   binary) for all 75 C units; with it (`.#cc1psx260r`) 73 units are identical
-  and in the units then named `render.c` and `object4c.c` (now `display.c`
-  and `effect_runtime.c`) only `0x8003daec` and `0x800533e8`
-  change. Both builds are bit-reproducible (`nix build --rebuild`).
+  and in the units then named `render.c` and `object4c.c` (now the objects
+  `game.display` and `game.effect_runtime`) only `0x8003daec` and
+  `0x800533e8` change. Both builds are bit-reproducible (`nix build --rebuild`).
 - **Against retail** (`kf try` listings, every claimed function, 1,076):
   every function that is exact under `CC1PSX.EXE` stays exact, with the same
   listing, under `cc1psx-260r` (GAME, OPEN 34, END 13, PSX 1, FDAT 437).
