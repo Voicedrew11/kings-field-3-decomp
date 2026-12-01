@@ -23,6 +23,27 @@ small_data = 0
 aspsx_version = "2.21"
 cc1_flags = []
 
+# GAME's compiler: GNU C 2.6.0 built from source (nix/gcc260r.nix) with FSF's
+# 1994-08-07 reload change, a reconstructed revision. It emits retail's narrow
+# reads of spilled words (0x8003daec, 0x800533e8) and is otherwise
+# instruction-identical to CC1PSX on every claimed function of every image
+# (docs/toolchain.md). Same flags and assembler as the profiles above.
+[profiles.gcc260r-o2-g8]
+language = "c"
+compiler = "gcc260r-native"
+optimization = "O2"
+small_data = 8
+aspsx_version = "2.21"
+cc1_flags = []
+
+[profiles.gcc260r-o2-g0]
+language = "c"
+compiler = "gcc260r-native"
+optimization = "O2"
+small_data = 0
+aspsx_version = "2.21"
+cc1_flags = []
+
 [profiles.asm-r3000-g0]
 language = "assembly"
 compiler = "aspsx"
@@ -72,128 +93,128 @@ profile = "gcc260-o2-g8"
 unit = "game.main"
 image = "GAME.EXE"
 source = "src/game/main.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.audio_runtime"
 image = "GAME.EXE"
 source = "src/game/audio_runtime.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.matrix_rotation"
 image = "GAME.EXE"
 source = "src/game/matrix_rotation.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.resource_startup"
 image = "GAME.EXE"
 source = "src/game/resource_startup.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.cd_memory"
 image = "GAME.EXE"
 source = "src/game/cd_memory.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.menu_root"
 image = "GAME.EXE"
 source = "src/game/menu_root.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.memory_card_events"
 image = "GAME.EXE"
 source = "src/game/memory_card_events.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.player_runtime"
 image = "GAME.EXE"
 source = "src/game/player_runtime.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.collision"
 image = "GAME.EXE"
 source = "src/game/collision.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.view"
 image = "GAME.EXE"
 source = "src/game/view.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.display"
 image = "GAME.EXE"
 source = "src/game/display.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.map_cell_pattern_place"
 image = "GAME.EXE"
 source = "src/game/map_cell_pattern_place.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.map_object"
 image = "GAME.EXE"
 source = "src/game/map_object.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.actor_runtime"
 image = "GAME.EXE"
 source = "src/game/actor_runtime.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.effect_runtime"
 image = "GAME.EXE"
 source = "src/game/effect_runtime.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.audio_sound_wrappers"
 image = "GAME.EXE"
 source = "src/game/audio_sound_wrappers.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.event_pose_interpolate"
 image = "GAME.EXE"
 source = "src/game/event_pose_interpolate.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 # The save serialisers reach the menu's .sdata cursors through lui/low pairs.
 [[unit]]
 unit = "game.card_payload"
 image = "GAME.EXE"
 source = "src/game/card_payload.c"
-profile = "gcc260-o2-g0"
+profile = "gcc260r-o2-g0"
 
 [[unit]]
 unit = "game.conversation_record"
 image = "GAME.EXE"
 source = "src/game/conversation_record.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.movie"
 image = "GAME.EXE"
 source = "src/game/movie.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.movie_play"
 image = "GAME.EXE"
 source = "src/game/movie_play.c"
-profile = "gcc260-o2-g8"
+profile = "gcc260r-o2-g8"
 
 # FDAT.T area modules: one source per module, -G0 (no module uses $gp; the
 # modules reach GAME.EXE's small data with lui/low pairs). A module source
