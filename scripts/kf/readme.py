@@ -116,8 +116,41 @@ def refresh() -> bool:
         return _write_executable(BUILD / 'link', README) or changed
 
 
+def _graph_inputs_digest(graph: Path, key: str) -> str | None:
+    """SHA-256 over the contents of every file the image's object and delink
+    targets read (`ninja -t inputs`, transitive), or None when unknown."""
+    try:
+        listed = subprocess.run(
+            ['ninja', '-f', str(graph), '-t', 'inputs', f'base-{key}', f'target-{key}'],
+            cwd=REPO, capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if listed.returncode:
+        return None
+    digest = hashlib.sha256()
+    for name in sorted(set(listed.stdout.split())):
+        path = Path(name) if os.path.isabs(name) else REPO / name
+        try:
+            content = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError:
+            content = 'missing'
+        digest.update(f'{name}\0{content}\n'.encode())
+    return digest.hexdigest()
+
+
 def _data_inputs_current(image: str) -> bool:
-    """Ask the existing build graph, including Ninja's unchanged-output records."""
+    """Ask the existing build graph, including Ninja's unchanged-output records.
+
+    Ninja decides by modification times, and `kf build`, `kf link` and
+    `kf bank` never run it: a checkout, merge, stash or editor save that
+    rewrites a source or script with the same bytes leaves Ninja wanting to
+    regenerate the graph and rerun edges, which alone would turn the data
+    column into "—" until the next `kf analyze`. So the contents of the
+    targets' inputs are recorded whenever Ninja has no work, and a later
+    pending-work answer still counts as current while those contents are
+    unchanged.
+    """
     key = image.lower().removesuffix('.exe')
     graph = BUILD / 'build.ninja'
     if not graph.is_file():
@@ -129,7 +162,18 @@ def _data_inputs_current(image: str) -> bool:
         )
     except (OSError, subprocess.TimeoutExpired):
         return False
-    return check.returncode == 0 and check.stdout.strip() == 'ninja: no work to do.'
+    stamp = BUILD / 'gen' / 'data-inputs' / f'{key}.sha256'
+    digest = _graph_inputs_digest(graph, key)
+    if check.returncode == 0 and check.stdout.strip() == 'ninja: no work to do.':
+        if digest is not None:
+            stamp.parent.mkdir(parents=True, exist_ok=True)
+            stamp.write_text(digest + '\n')
+        return True
+    try:
+        recorded = stamp.read_text().strip()
+    except OSError:
+        return False
+    return digest is not None and recorded == digest
 
 
 def data_snapshot() -> dict[str, tuple[int, int]]:
