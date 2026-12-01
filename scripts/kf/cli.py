@@ -190,7 +190,11 @@ def parser() -> argparse.ArgumentParser:
     trial = subs.add_parser(
         "try", help="compile one unit and diff it per function against its module target"
     )
-    trial.add_argument("--unit", required=True)
+    trial.add_argument("--unit")
+    trial.add_argument("--function",
+                       help="compare one function; its unit comes from build/gen/bindings.tsv")
+    trial.add_argument("--image", choices=tuple(IMAGE_ALIASES),
+                       help="the image of a --function that several images share")
     trial.add_argument("--source", type=Path)
     trial.add_argument("--context", type=int, default=2)
     trial.add_argument("--no-flow", action="store_true",
@@ -360,7 +364,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "try":
             from scripts.kf.trial import compare
 
-            return compare(args.unit, args.source, args.context, flow=not args.no_flow)
+            if args.unit is None and args.function is None:
+                raise ValueError("kf try needs --unit or --function")
+            return compare(args.unit, args.source, args.context, flow=not args.no_flow,
+                           function=args.function, image=args.image)
         if args.command == "hypotheses":
             from scripts.kf.hypotheses import run
 

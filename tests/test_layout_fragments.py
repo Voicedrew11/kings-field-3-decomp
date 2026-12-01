@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts.kf import manifest as manifest_module
+from scripts.kf.hypotheses import function_source, include_chain, materialize
 from scripts.kf.manifest import (
     _check_path_lengths,
     _max_source_path,
@@ -17,7 +18,7 @@ from scripts.kf.manifest import (
     _fragment_users,
     load,
 )
-from scripts.kf.model import scan_source
+from scripts.kf.model import scan_source, source_lines
 from scripts.kf.paths import BUILD, REPO
 from scripts.psxbuild import sdk
 
@@ -185,6 +186,57 @@ class FragmentRuleTests(unittest.TestCase):
                          [('a', None, self.paths['src/game/a.c'])])
         with self.assertRaisesRegex(ValueError, 'image-qualified DATA_AT'):
             scan_source(wrapper, shared_fragments=frozenset({self.paths['src/game/a.c'].resolve()}))
+
+
+class HypothesisFragmentTests(unittest.TestCase):
+    def test_edits_go_to_a_disposable_fragment_reached_from_a_disposable_wrapper(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf-layout-") as directory:
+            root = Path(directory)
+            paths = _tree(root, FILES)
+            wrapper = paths['src/units/game/sample.c']
+            fragment = function_source(wrapper, 'c')
+            self.assertEqual(fragment, paths['src/game/inner/c.c'])
+            self.assertEqual(function_source(wrapper, 'missing'), wrapper)
+            chain = include_chain(wrapper, fragment)
+            self.assertEqual([(edge.includer, edge.line) for edge in chain],
+                             [(wrapper, 3), (paths['src/game/b.c'], 1)])
+            scratch = root / 'scratch'
+            scratch.mkdir()
+            written: list[Path] = []
+            copy = materialize(chain, b'ADDRESS(0x80010010, 0x10)\nvoid c(void) { edited(); }\n',
+                               scratch, '7-0001', written)
+            self.assertEqual(copy, scratch / 'sample.c')
+            self.assertEqual(sorted(path.name for path in written),
+                             ['.kf-hyp-7-0001-b.c', '.kf-hyp-7-0001-c.c'])
+            self.assertIn('#include "../../game/.kf-hyp-7-0001-b.c"', copy.read_text())
+            text = [line for line, _path, _line in
+                    source_lines(copy, include_dirs=(wrapper.parent,))]
+            self.assertIn('void c(void) { edited(); }', text)
+            self.assertIn('void a(void) {}', text)
+            # The configured files are untouched.
+            self.assertEqual(wrapper.read_text(), WRAPPER)
+            self.assertEqual(paths['src/game/inner/c.c'].read_text(),
+                             FILES['src/game/inner/c.c'])
+
+    def test_fdat_unit_edits_its_shared_inc_fragment(self) -> None:
+        # Today's FDAT layout: the overlay source includes a shared .inc body.
+        with tempfile.TemporaryDirectory(prefix="kf-layout-") as directory:
+            root = Path(directory)
+            paths = _tree(root, {
+                'src/fdat/fdat_047.c': 'ADDRESS(0x80010000, 0x10)\nvoid main_a(void) {}\n'
+                                       '#include "shared/body.inc"\n',
+                'src/fdat/shared/body.inc': 'ADDRESS(0x80010010, 0x10)\nvoid body(void) {}\n',
+            })
+            unit = paths['src/fdat/fdat_047.c']
+            self.assertEqual(function_source(unit, 'main_a'), unit)
+            fragment = function_source(unit, 'body')
+            self.assertEqual(fragment, paths['src/fdat/shared/body.inc'])
+            chain = include_chain(unit, fragment)
+            written: list[Path] = []
+            copy = materialize(chain, b'ADDRESS(0x80010010, 0x10)\nvoid body(void) { x(); }\n',
+                               root, '3-0002', written)
+            self.assertEqual(written, [root / 'src/fdat/shared/.kf-hyp-3-0002-body.inc'])
+            self.assertIn('#include "shared/.kf-hyp-3-0002-body.inc"', copy.read_text())
 
 
 class PrivateFragmentManifestTests(unittest.TestCase):

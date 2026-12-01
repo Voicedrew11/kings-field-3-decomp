@@ -4,6 +4,12 @@ The JSON manifest describes exact, reviewable source substitutions.  Axes form a
 Cartesian product, so five binary axes produce 32 independently compiled states.
 Each state uses a disposable sibling source and an isolated object directory;
 the configured source is never rewritten.
+
+The substitutions apply to the file that holds the function's claim: the unit
+source, or the fragment it includes. For a fragment each state writes a
+disposable copy beside the fragment (a dot file, so its own relative includes
+resolve), disposable copies of any fragments between it and the unit source,
+and a disposable unit source whose include chain leads to them.
 """
 
 from __future__ import annotations
@@ -13,6 +19,8 @@ import hashlib
 import itertools
 import json
 import os
+import posixpath
+import re
 import shutil
 import subprocess
 import tempfile
@@ -23,7 +31,10 @@ from pathlib import Path
 from scripts.kf import compile as compiler
 from scripts.kf import gcc_trace
 from scripts.kf.manifest import Unit, load as load_manifest
+from scripts.kf.model import SHARED_INCLUDE_RE, IncludeEdge, resolve_fragment, scan_claims
 from scripts.kf.paths import BUILD, REPO
+
+QUOTED_RE = re.compile(rb'"([^"]+)"')
 
 
 @dataclass(frozen=True)
@@ -89,6 +100,65 @@ def _parse_edits(raw_edits: object, original: bytes, context: str) -> tuple[Edit
     return tuple(edits)
 
 
+def function_source(source: Path, symbol: str) -> Path:
+    """The file holding SYMBOL's claim: SOURCE itself or a fragment it includes."""
+    try:
+        claims = scan_claims(source)
+    except (OSError, ValueError):
+        return source
+    owners = {claim.source or source for claim in claims if claim.name == symbol}
+    return owners.pop() if len(owners) == 1 else source
+
+
+def include_chain(source: Path, target: Path,
+                  parents: tuple[Path, ...] = ()) -> tuple[IncludeEdge, ...] | None:
+    """The implementation includes leading from SOURCE to TARGET (() if equal)."""
+    if source.resolve() == target.resolve():
+        return ()
+    if source.resolve() in parents:
+        raise ValueError(f"{source}: cyclic implementation include")
+    for line, text in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+        match = SHARED_INCLUDE_RE.fullmatch(text)
+        if match:
+            child = resolve_fragment(source, match[1])
+            rest = include_chain(child, target, (*parents, source.resolve()))
+            if rest is not None:
+                return (IncludeEdge(source, line, child), *rest)
+    return None
+
+
+def _redirect(text: bytes, line: int, name: str) -> bytes:
+    """TEXT with the include on LINE (1-based) naming file NAME in the same directory."""
+    lines = text.splitlines(keepends=True)
+    match = QUOTED_RE.search(lines[line - 1])
+    if match is None:
+        raise ValueError(f"line {line} is not a quoted include")
+    old = match.group(1).decode()
+    new = posixpath.join(posixpath.dirname(old), name).encode()
+    lines[line - 1] = lines[line - 1][:match.start(1)] + new + lines[line - 1][match.end(1):]
+    return b"".join(lines)
+
+
+def materialize(chain: tuple[IncludeEdge, ...], edited: bytes, directory: Path,
+                tag: str, written: list[Path]) -> Path:
+    """Write one state's disposable unit source and fragment copies.
+
+    The unit source copy goes to DIRECTORY (compiled with the real unit
+    directory on the include path); each fragment copy is a dot file beside its
+    original, appended to WRITTEN as soon as it exists so the caller can always
+    delete it. Returns the unit source copy.
+    """
+    content = edited
+    for edge in reversed(chain):
+        copy = edge.target.parent / f".kf-hyp-{tag}-{edge.target.name}"
+        written.append(copy)
+        copy.write_bytes(content)
+        content = _redirect(edge.includer.read_bytes(), edge.line, copy.name)
+    unit_copy = directory / chain[0].includer.name
+    unit_copy.write_bytes(content)
+    return unit_copy
+
+
 def parse_manifest(path: Path, *, root: Path = REPO):
     payload = json.loads(path.read_text(encoding="utf-8"))
     if payload.get("schema") != 1:
@@ -104,7 +174,9 @@ def parse_manifest(path: Path, *, root: Path = REPO):
         raise ValueError(f"unknown unit {unit_name!r}")
     if function_name not in {function.symbol for function in unit.functions}:
         raise ValueError(f"{function_name!r} is not claimed by {unit_name}")
-    source = root / unit.source
+    # Substitutions edit the file that holds the function: the unit source or
+    # the fragment carrying its claim.
+    source = function_source(root / unit.source, function_name)
     original = source.read_bytes()
     raw_axes = payload.get("axes")
     if not isinstance(raw_axes, list) or not raw_axes:
@@ -227,18 +299,26 @@ def strict_score(target: Path, candidate: Path, symbol: str) -> tuple[float, int
 
 def _run_variant(
     variant: Variant, unit: Unit, symbol: str, source: Path, target: Path, scratch: Path,
-    trace: TraceOptions | None = None,
+    trace: TraceOptions | None = None, chain: tuple[IncludeEdge, ...] = (),
 ) -> tuple[dict, bytes | None]:
     directory = scratch / f"{variant.index:04d}"
     directory.mkdir()
     candidate_source = directory / source.name
     output = directory / unit.object_name
+    fragments: list[Path] = []
+    # The unit source's own directory resolves its quoted includes.
+    unit_dir = chain[0].includer.parent if chain else source.parent
     try:
-        candidate_source.write_bytes(variant.source)
-        _compile(unit, candidate_source, source.parent, output, trace=trace, symbol=symbol)
+        if chain:
+            candidate_source = materialize(chain, variant.source, directory,
+                                           f"{os.getpid()}-{variant.index + 1:04d}", fragments)
+        else:
+            candidate_source.write_bytes(variant.source)
+        compiled_sha256 = hashlib.sha256(candidate_source.read_bytes()).hexdigest()
+        _compile(unit, candidate_source, unit_dir, output, trace=trace, symbol=symbol)
         if trace:
             normal = directory / "normal" / unit.object_name
-            _compile(unit, candidate_source, source.parent, normal)
+            _compile(unit, candidate_source, unit_dir, normal)
             if normal.read_bytes() != output.read_bytes():
                 raise RuntimeError("instrumented compiler changes complete object bytes")
         score, size, error = strict_score(target, output, symbol)
@@ -254,7 +334,7 @@ def _run_variant(
         }
         if trace:
             trace_path = output.with_suffix(".trace.jsonl")
-            records = gcc_trace.read_trace(trace_path, symbol, source_sha256=row["source_sha256"])
+            records = gcc_trace.read_trace(trace_path, symbol, source_sha256=compiled_sha256)
             row["features"] = gcc_trace.summarize(records, trace.features, output, target)
             row["frontier_key"] = gcc_trace.frontier_key(row["features"])
             row["compiler_source_sha256"] = records.compiler_source_sha256
@@ -272,6 +352,8 @@ def _run_variant(
         }, None
     finally:
         candidate_source.unlink(missing_ok=True)
+        for fragment in fragments:
+            fragment.unlink(missing_ok=True)
 
 
 def trace_frontier(rows: list[dict]) -> set[int]:
@@ -293,6 +375,7 @@ def run(
     instrumented_compiler: Path | None = None, trace_dir: Path | None = None,
 ) -> int:
     payload, unit, symbol, source, original, axes = parse_manifest(path)
+    chain = include_chain(REPO / unit.source, source) or ()
     trace = None
     if trace_dir is not None and instrumented_compiler is None:
         raise ValueError("--trace-dir requires --instrumented-compiler")
@@ -334,6 +417,7 @@ def run(
         if trace:
             baseline, _ = _run_variant(
                 Variant(-1, "baseline", {}, original), unit, symbol, source, target, scratch, trace,
+                chain,
             )
             if baseline["error"]:
                 (output / "baseline-error.json").write_text(json.dumps(baseline, indent=2) + "\n")
@@ -341,7 +425,7 @@ def run(
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
             completed = list(pool.map(
                 lambda candidate: _run_variant(
-                    candidate, unit, symbol, source, target, scratch, trace,
+                    candidate, unit, symbol, source, target, scratch, trace, chain,
                 ),
                 candidates,
             ))
