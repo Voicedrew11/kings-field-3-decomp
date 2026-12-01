@@ -5,6 +5,7 @@
  * actor handlers (slots 18 and 19), a region-trigger handler (slot 3), an
  * item check (slot 6), a movie handler (slot 7), a talk event handler
  * (slot 4) and the load handler (slot 5).
+ * Part of FDAT_002.BIN object fdat_002.main (src/units/fdat_002/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -14,8 +15,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0xa0)
 
 void area_handler_noop(void);
 void area_update_light_flicker_and_actor_swap(void);
@@ -78,7 +77,7 @@ void area_handler_noop(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 /*
  * Slot 1: drifts object 158's light blend (lighting_blend) at random, a flicker; with

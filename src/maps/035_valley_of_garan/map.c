@@ -2,6 +2,7 @@
  * FDAT_035.BIN (WIP module): the handler table, its slot 0 handler, empty
  * handlers, a record handler (slot 19), a warp-arrival cell handler (slot 3) and the load
  * handler (slot 5).
+ * Part of FDAT_035.BIN object fdat_035.main (src/units/fdat_035/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -10,8 +11,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_interact_item_containers(VECTOR *pos, SVECTOR *angle);

@@ -5,6 +5,7 @@
  * 19), a switch handler (slot 3), the kind 0xa6 handlers (slots 8 and 9), an
  * item check (slot 6), event handlers (slots 10 and 7), a record event
  * handler (slot 4) and the load handler (slot 5).
+ * Part of FDAT_008.BIN object fdat_008.main (src/units/fdat_008/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -13,8 +14,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0xb8)
 
 void area_handler_noop(void);
 void area_interact_item_containers_and_dials(VECTOR *pos, SVECTOR *angle);

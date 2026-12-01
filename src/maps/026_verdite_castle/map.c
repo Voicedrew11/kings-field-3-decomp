@@ -3,6 +3,7 @@
  * a facing check (slot 1), an item handler (slot 2), empty handlers, a
  * record handler (slot 19), an event handler (slot 4) and the load handler
  * (slot 5).
+ * Part of FDAT_026.BIN object fdat_026.main (src/units/fdat_026/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -11,8 +12,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_update_respawn_actor_out_of_view(void);
@@ -74,7 +73,7 @@ void area_handler_noop(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 /* Slot 1: with flag 0x30 alone set, record 1 stops when it faces away from the player. */
 ADDRESS(0x801e85a0, 0xa4)

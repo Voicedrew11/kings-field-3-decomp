@@ -2,6 +2,7 @@
  * FDAT_029.BIN (WIP module): the shared light-record blend, the handler
  * table, its slot 0 handler, empty handlers, a switch handler (slot 3), a
  * record event handler (slot 4) and the load handler (slot 5).
+ * Part of FDAT_029.BIN object fdat_029.main (src/units/fdat_029/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -10,8 +11,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_interact_item_containers_and_unlock(VECTOR *pos, SVECTOR *angle);
@@ -69,7 +68,7 @@ const FdatHeader fdat_header = {
     0x2e,
 };
 
-#include "shared/light_blend_records.inc"
+#include "../common/light_blend_records.c"
 
 ADDRESS(0x801e8474, 0x8)
 void area_handler_noop(void)

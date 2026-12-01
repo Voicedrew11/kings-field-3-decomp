@@ -1,5 +1,6 @@
 /*
  * FDAT_056.BIN (WIP module): the handler table, then its code.
+ * Part of FDAT_056.BIN object fdat_056.main (src/units/fdat_056/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -8,8 +9,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_update_noop(void);
@@ -71,7 +70,7 @@ void area_handler_noop(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 ADDRESS(0x801e85a0, 0x8)
 void area_update_noop(void)

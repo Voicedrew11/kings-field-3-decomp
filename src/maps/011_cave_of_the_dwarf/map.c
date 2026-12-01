@@ -2,6 +2,7 @@
  * FDAT_011.BIN (WIP module): the handler table, the shared slot 0 handler,
  * empty handlers, an object handler (slot 3), an event handler (slot 4) and
  * the load handler (slot 5).
+ * Part of FDAT_011.BIN object fdat_011.main (src/units/fdat_011/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -10,8 +11,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void func_801e8398(void);
@@ -81,7 +80,7 @@ void func_801e8398(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 ADDRESS(0x801e85a8, 0x8)
 void func_801e85a8(void)

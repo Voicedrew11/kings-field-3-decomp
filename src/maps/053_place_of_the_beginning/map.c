@@ -5,6 +5,7 @@
  * fragment, an object state helper, a record handler (slot 19), a switch
  * handler (slot 3), event handlers (slots 10 and 7), a record event handler
  * (slot 4) and the load handler (slot 5).
+ * Part of FDAT_053.BIN object fdat_053.main (src/units/fdat_053/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -13,8 +14,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x140)
 
 void area_handler_noop(void);
 void area_update_respawn_actor_out_of_view(void);
@@ -79,7 +78,7 @@ void area_handler_noop(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 /* Slot 1: with flag 0x55 at 1, record 15 stops when it faces away from the player. */
 ADDRESS(0x801e8658, 0xa0)
@@ -161,7 +160,7 @@ void area_adjust_actor_magic_damage_noop(Actor *obj, s32 *damage, s32 component0
 {
 }
 
-#include "shared/area_disable_actor_range.inc"
+#include "../common/area_disable_actor_range.c"
 
 /* Sets object index's unk3f to state (0 or 1) and marks it changed. */
 ADDRESS(0x801e8958, 0x68)

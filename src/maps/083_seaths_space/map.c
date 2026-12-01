@@ -2,6 +2,7 @@
  * FDAT_083.BIN (WIP module): the handler table, the shared slot 0, 2, 16 and
  * 17 handlers, empty handlers, a record handler (slot 19), a flag setter and
  * the load handler (slot 5).
+ * Part of FDAT_083.BIN object fdat_083.main (src/units/fdat_083/main.c).
  */
 #define FADE_APPROACH_BLEND_STEP 64
 #include <kf/lib/address.h>
@@ -12,8 +13,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_update_noop(void);
@@ -74,14 +73,14 @@ void area_handler_noop(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 ADDRESS(0x801e85a0, 0x8)
 void area_update_noop(void)
 {
 }
 
-#include "shared/area_use_item_notify_no_target.inc"
+#include "../common/area_use_item_notify_no_target.c"
 
 ADDRESS(0x801e85dc, 0x8)
 void area_adjust_actor_magic_damage_noop(Actor *obj, s32 *damage, s32 component0, s32 component1,
@@ -127,9 +126,9 @@ void area_update_map_object_noop(void)
 {
 }
 
-#include "shared/area_actor_target_check_approach_range.inc"
+#include "../common/area_actor_target_check_approach_range.c"
 
-#include "shared/area_update_actor_target_fade_approach.inc"
+#include "../common/area_update_actor_target_fade_approach.c"
 
 ADDRESS(0x801e8a40, 0x8)
 void area_on_item_added_noop(void)

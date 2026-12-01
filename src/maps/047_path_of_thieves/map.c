@@ -2,6 +2,7 @@
  * FDAT_047.BIN (WIP module): the handler table, the shared slot 0 handler,
  * empty handlers, a two-door opener, record 3's and 40's handler (slot 19)
  * and the load handler (slot 5).
+ * Part of FDAT_047.BIN object fdat_047.main (src/units/fdat_047/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -10,8 +11,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_update_noop(void);
@@ -74,7 +73,7 @@ void area_handler_noop(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 ADDRESS(0x801e85a0, 0x8)
 void area_update_noop(void)
@@ -131,7 +130,7 @@ void area_fade_out_object_pair(s32 a, s32 b)
     second->object_id = 0xff;
 }
 
-#include "shared/area_disable_actor_range.inc"
+#include "../common/area_disable_actor_range.c"
 
 /* Slot 19: records 3 and 40 each open their pair of doors once. */
 ADDRESS(0x801e870c, 0xcc)

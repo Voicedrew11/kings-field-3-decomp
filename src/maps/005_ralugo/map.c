@@ -3,6 +3,7 @@
  * its slot 0 handler, a distance check (slot 1), an item handler (slot 2),
  * a record handler (slot 19), a warp-arrival cell handler (slot 3), an event handler
  * (slot 7), a record event handler (slot 4) and the load handler (slot 5).
+ * Part of FDAT_005.BIN object fdat_005.main (src/units/fdat_005/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -11,8 +12,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_interact_item_containers(VECTOR *pos, SVECTOR *angle);

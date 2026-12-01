@@ -4,6 +4,7 @@
  * 0 handler, empty handlers, a record handler (slot 19), a switch handler
  * (slot 3), an item check (slot 6), a record event handler (slot 4) and the
  * load handler (slot 5).
+ * Part of FDAT_020.BIN object fdat_020.main (src/units/fdat_020/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -12,8 +13,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0xa0)
 
 void area_set_light_blend(u8 n);
 void area_handler_noop(void);
@@ -72,7 +71,7 @@ const FdatHeader fdat_header = {
     0x2b,
 };
 
-#include "shared/light_blend_records.inc"
+#include "../common/light_blend_records.c"
 
 DATA(0x801e8ce8, 0x30, ".data")
 static LightSourceRecord area_light_blend_from_42 = {

@@ -4,6 +4,7 @@
  * the lamp helper and records 40..51 (slot 18), a switch handler (slot 3),
  * an event handler (slot 7), an event handler (slot 4) and the load handler
  * (slot 5).
+ * Part of FDAT_080.BIN object fdat_080.main (src/units/fdat_080/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -12,8 +13,6 @@
 #include <game/data.h>
 #include <game/render.h>
 #include <fdat/fdat.h>
-
-RODATA(0x801e8308, 0x88)
 
 void area_handler_noop(void);
 void area_update_flag_on_element_stat(void);
@@ -72,14 +71,14 @@ const FdatHeader fdat_header = {
     0x3f,
 };
 
-#include "shared/light_blend_records.inc"
+#include "../common/light_blend_records.c"
 
 ADDRESS(0x801e8474, 0x8)
 void area_handler_noop(void)
 {
 }
 
-#include "shared/area_interact_item_containers.inc"
+#include "../common/area_interact_item_containers.c"
 
 /* Slot 1: sets flag 0x31 once the player's base_magic[3] is non-zero. */
 ADDRESS(0x801e8684, 0x38)
