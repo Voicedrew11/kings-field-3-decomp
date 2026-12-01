@@ -35,14 +35,11 @@ LANGUAGE_SUFFIXES = {
 }
 
 # Unit sources live at src/units/<image key>/<unit suffix>.c, so the path is
-# the unit name. Layout stage 2 moved the whole units there and turned the
-# rule on for the repository manifest; the units below keep their old source
-# until their own stage (a test manifest with sources elsewhere is exempt).
+# the unit name. Layout stages 2 and 3 moved every unit there except the FDAT
+# overlay units, which keep their old source until their stage (a test
+# manifest with sources elsewhere is exempt).
 REQUIRE_UNIT_WRAPPERS = True
 UNIT_WRAPPER_ROOT = "src/units"
-# TODO(layout stage 3): the 9 split units; delete each name as its split lands.
-PENDING_SPLIT_UNITS = frozenset({
-})
 # TODO(layout stage 4): the FDAT overlay units (maps/).
 PENDING_WRAPPER_IMAGE_PREFIX = "FDAT_"
 
@@ -474,15 +471,15 @@ def _check_wrapper_path(path: Path, name: str, image: str, source: Path, *,
     REQUIRE (default REQUIRE_UNIT_WRAPPERS) applies the rule to every unit;
     otherwise only to sources already under src/units/ (a test manifest with
     sources elsewhere, or the repository before layout stage 2). A unit still
-    waiting for its own stage (PENDING_SPLIT_UNITS, the FDAT images) keeps its
-    old source until then, but once under src/units/ it follows the rule.
+    waiting for its own stage (the FDAT images) keeps its old source until
+    then, but once under src/units/ it follows the rule.
     """
     if require is None:
         require = REQUIRE_UNIT_WRAPPERS
     key = image_key(image)
     stem = name[len(key) + 1:] if name.startswith(f"{key}.") else name
     expected = f"{UNIT_WRAPPER_ROOT}/{key}/{stem}{source.suffix}"
-    pending = name in PENDING_SPLIT_UNITS or image.startswith(PENDING_WRAPPER_IMAGE_PREFIX)
+    pending = image.startswith(PENDING_WRAPPER_IMAGE_PREFIX)
     if not source.as_posix().startswith(f"{UNIT_WRAPPER_ROOT}/") and (pending or not require):
         return
     if source.as_posix() != expected:
