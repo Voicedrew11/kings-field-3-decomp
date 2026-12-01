@@ -2,7 +2,7 @@
 #define GAME_COLLISION_H
 
 /*
- * GAME.EXE collision tests (src/game/collision.c, WIP). A shape word carries
+ * GAME.EXE collision tests (src/game/collision/collision.c, WIP). A shape word carries
  * the height in its low 28 bits; results land in map_world from +0x12000
  * (cell, floor height, hit bits and indices, the hit point and size).
  */

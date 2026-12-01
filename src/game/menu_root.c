@@ -29,7 +29,7 @@
 RODATA(0x800110b0, 0x68c)
 SDATA(0x8009c280, 0x3e)
 
-/* PSX.EXE's mailbox byte beside its next-program byte (see src/game/main.c). */
+/* PSX.EXE's mailbox byte beside its next-program byte (see src/game/core/main.c). */
 #define MAILBOX_BYTE_8 ((u8 *)0x800102f8)
 #define MAILBOX_BYTE_A ((u8 *)0x800102fa)
 

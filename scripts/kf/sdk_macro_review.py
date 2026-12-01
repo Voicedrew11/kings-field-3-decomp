@@ -180,7 +180,7 @@ def main() -> None:
                 if field in {"w", "h"} and path.endswith((
                         "floor_item_find_free.c", "menu_display_state.c")) and line in {36, 37, 38, 39}:
                     decision = "setWH_full_listing_identical_trial"
-                elif path.endswith("open/main.c"):
+                elif path.endswith("frontend/title/main.c"):
                     decision = "setRECT_trial_changed_exact_listing"
                 else:
                     decision = "no_contiguous_four_field_RECT_shape_or_partial_update"

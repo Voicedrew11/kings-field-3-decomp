@@ -14,7 +14,7 @@
  * a TU's initializers ahead of its jump tables, and the 4-byte pad at
  * 0x80013294 aligns event_world_state_save_slot's table inside the same
  * .rdata). KF2's file also holds the memory card payload, which is a -G0 TU
- * here (src/game/card_payload.c).
+ * here (src/game/save/card_payload.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/null.h>

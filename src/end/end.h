@@ -1,7 +1,7 @@
 #ifndef KF_END_END_H
 #define KF_END_END_H
 
-/* END.EXE declarations shared by src/end/main.c and src/end/movie.c. */
+/* END.EXE declarations shared by src/frontend/ending/main.c and src/frontend/ending/movie.c. */
 
 #include <kf/overlay.h>
 

@@ -124,8 +124,14 @@ class FragmentRuleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must be src/units/game/sample.c"):
             _check_wrapper_path(Path("u"), "game.sample", "GAME.EXE",
                                 Path("src/units/open/sample.c"))
-        # Sources not yet moved pass until stage 2 requires wrappers.
-        _check_wrapper_path(Path("u"), "game.sample", "GAME.EXE", Path("src/game/sample.c"))
+        # With the rule off (a test manifest), sources outside src/units/ pass.
+        _check_wrapper_path(Path("u"), "game.sample", "GAME.EXE", Path("src/game/sample.c"),
+                            require=False)
+        with mock.patch.object(manifest_module, "REQUIRE_UNIT_WRAPPERS", False):
+            _check_wrapper_path(Path("u"), "game.sample", "GAME.EXE",
+                                Path("src/game/sample.c"))
+        # The repository's rule (on since layout stage 2).
+        self.assertTrue(manifest_module.REQUIRE_UNIT_WRAPPERS)
         with mock.patch.object(manifest_module, "REQUIRE_UNIT_WRAPPERS", True):
             with self.assertRaisesRegex(ValueError, "must be src/units/game/sample.c"):
                 _check_wrapper_path(Path("u"), "game.sample", "GAME.EXE",
@@ -140,22 +146,25 @@ class FragmentRuleTests(unittest.TestCase):
                 _check_wrapper_path(Path("u"), "fdat_047.main", "FDAT_047.BIN",
                                     Path("src/units/fdat_047/fdat_047.c"))
 
-    def test_switching_wrappers_on_leaves_only_the_whole_units_to_move(self) -> None:
-        # With the rule on, the repository's split and FDAT units stay exempt:
-        # exactly the 18 whole units layout stage 2 moves would fail.
+    def test_repository_units_follow_the_wrapper_rule(self) -> None:
+        # The rule is on: every unit but the split and FDAT ones (exempt until
+        # layout stages 3 and 4) has its wrapper, and exactly the 18 whole
+        # units moved in stage 2 do; the exempt ones still have old sources.
         manifest = load()
         self.assertTrue(manifest_module.PENDING_SPLIT_UNITS
                         <= {unit.unit for unit in manifest.units})
-        failing = []
+        wrapped, exempt = [], []
         for unit in manifest.units:
-            try:
-                _check_wrapper_path(Path("u"), unit.unit, unit.image, Path(unit.source),
-                                    require=True)
-            except ValueError:
-                failing.append(unit.unit)
-        self.assertEqual(len(failing), 18)
-        self.assertFalse(any(name in manifest_module.PENDING_SPLIT_UNITS
-                             or name.startswith("fdat_") for name in failing))
+            _check_wrapper_path(Path("u"), unit.unit, unit.image, Path(unit.source),
+                                require=True)
+            if Path(unit.source).as_posix().startswith("src/units/"):
+                wrapped.append(unit.unit)
+            else:
+                exempt.append(unit.unit)
+        self.assertEqual(len(wrapped), 18)
+        self.assertTrue(all(name in manifest_module.PENDING_SPLIT_UNITS
+                            or name.startswith("fdat_") for name in exempt))
+        self.assertEqual(len(exempt), 9 + 28)
 
     def test_path_length_limit_comes_from_the_assembler_probe(self) -> None:
         paths = ['src/game/a.c', 'src/maps/059_first_level_of_the_royal_cemetery/map.c']

@@ -35,10 +35,10 @@ LANGUAGE_SUFFIXES = {
 }
 
 # Unit sources live at src/units/<image key>/<unit suffix>.c, so the path is
-# the unit name. Until layout stage 2 moves the whole units there the rule
-# holds only for sources already under src/units/; stage 2 sets this True,
-# and the units below may then keep their old source until their own stage.
-REQUIRE_UNIT_WRAPPERS = False
+# the unit name. Layout stage 2 moved the whole units there and turned the
+# rule on for the repository manifest; the units below keep their old source
+# until their own stage (a test manifest with sources elsewhere is exempt).
+REQUIRE_UNIT_WRAPPERS = True
 UNIT_WRAPPER_ROOT = "src/units"
 # TODO(layout stage 3): the 9 split units; delete each name as its split lands.
 PENDING_SPLIT_UNITS = frozenset({

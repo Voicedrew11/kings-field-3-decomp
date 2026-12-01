@@ -44,8 +44,8 @@ class LineMarkerTests(unittest.TestCase):
 class FileNameTests(unittest.TestCase):
     def test_recorded_name_is_the_canonical_path(self) -> None:
         self.assertEqual(aspsx_file_name('src/units/game/../../game/x.c'), 'src/game/x.c')
-        self.assertEqual(aspsx_file_name('/work/kf3/include/game/data.h'),
-                         'work/kf3/include/game/data.h')
+        self.assertEqual(aspsx_file_name('/repo/include/game/data.h'),
+                         'repo/include/game/data.h')
 
     def test_every_file_directive_is_bounded_in_full(self) -> None:
         self.assertEqual(ASPSX_FILE_NAME_LIMIT, 94)

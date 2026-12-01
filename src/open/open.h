@@ -1,7 +1,7 @@
 #ifndef KF_OPEN_OPEN_H
 #define KF_OPEN_OPEN_H
 
-/* OPEN.EXE declarations shared by src/open/main.c, movie.c and card.c. */
+/* OPEN.EXE declarations shared by src/frontend/title/main.c, movie.c and card.c. */
 
 #include <kf/overlay.h>
 

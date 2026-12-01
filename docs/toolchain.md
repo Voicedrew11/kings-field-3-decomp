@@ -32,7 +32,7 @@ so the Release 2.5 floppies are no longer fetched.
 
 ## Evidence
 
-**PSX.EXE.** `src/psx/main.c` compiled by the floppy's `CC1PSX.EXE` with
+**PSX.EXE.** `src/boot/main.c` compiled by the floppy's `CC1PSX.EXE` with
 `-O2 -G8`, assembled by ASPSX 2.21, linked by PSYLINK 2.27 with `2MBYTE.OBJ`,
 LIBAPI and LIBSN, and converted by `CPE2X /CA`, equals the retail 4096-byte
 file (sha256 `c8e696c3…ae70`). Facts that discriminate:
