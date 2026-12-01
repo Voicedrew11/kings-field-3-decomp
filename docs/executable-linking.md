@@ -124,7 +124,7 @@ switch tables in function order) first, then `.text`, then `.data`
 
 ## PSX.EXE
 
-`src/psx/main.c` (one unit, `psx.main`, profile `gcc260-o2-g8`) links with
+`src/boot/main.c` (one unit, `psx.main`, profile `gcc260-o2-g8`) links with
 `2MBYTE.OBJ`, which supplies `__main` (`0x80010118`) and the entry point
 `__SN_ENTRY_POINT` (`0x80010120`), then LIBAPI's `EnterCriticalSection`,
 `SetMem`, `_96_init`, `InitHeap`, `Load`, `Exec` and `_96_remove` stubs and
@@ -255,7 +255,7 @@ model's startup and `inclib` order, exclusion of an 8192-byte BSS buffer, and
 rejection of unresolved references or stale output.
 `tests/test_dmpsx.py` checks the DMPSX rewrite of INLINE.H GTE macros.
 
-`psx.main` is exact and banked: `src/psx/main.c` claims its data (the path
+`psx.main` is exact and banked: `src/boot/main.c` claims its data (the path
 table, `program_index`, `next_program` and the EXEC header) and
 `relocs.tsv` holds its reviewed relocations, so objdiff scores it 100%,
 `kf verify data` and the target relink pass, and `kf check` passes for

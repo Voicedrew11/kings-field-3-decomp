@@ -31,7 +31,7 @@
 
 /*
  * PSX.EXE's next-program byte (0 OPEN, 1 GAME, 2 END) and the mailbox byte
- * beside it, both just past PSX.EXE's bss (see src/psx/main.c).
+ * beside it, both just past PSX.EXE's bss (see src/boot/main.c).
  */
 #define NEXT_PROGRAM_BYTE ((u8 *)0x800102f0)
 #define MAILBOX_BYTE_8 ((u8 *)0x800102f8)

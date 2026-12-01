@@ -2,7 +2,7 @@
 #define GAME_MISC_H
 
 /*
- * GAME.EXE functions after the Effect records: src/game/audio_sound_wrappers.c,
+ * GAME.EXE functions after the Effect records: src/game/sound/audio_sound_wrappers.c,
  * event_pose_interpolate.c, card_payload.c, conversation_record.c and movie.c
  * (WIP names).
  */
@@ -70,7 +70,7 @@ void movie_present_frame(void);
 void movie_state_reset(void);
 void movie_play(void);
 
-/* Game loop exit word (defined in src/game/main.c). */
+/* Game loop exit word (defined in src/game/core/main.c). */
 extern s32 main_end_flag;
 
 #endif

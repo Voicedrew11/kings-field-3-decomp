@@ -1,6 +1,6 @@
 /*
  * GAME.EXE: the in-game movie player's Sony movie-sample stream functions
- * (KF3-only; src/open/movie.c and src/end/movie.c are the same sample): the
+ * (KF3-only; src/frontend/title/movie.c and src/frontend/ending/movie.c are the same sample): the
  * decode environment lives in movie_state.dec, the ring buffer is
  * stream_work_buffer, and the display swaps through scene_display_sys. The
  * decode set-up strSetDefDecEnv (not exact) leads; the player movie_play_stream

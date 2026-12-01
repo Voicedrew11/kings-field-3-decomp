@@ -79,9 +79,9 @@ PlayerState	0x19c	supported	asm;game loop clears 0x67 words;band A, game-c (tran
 PrimPool	0xc	supported	asm;packet allocation in the draw helpers (+4 end, +8 next)	WIP field names; untouched ranges opaque
 PrimTag	0x4	supported	asm;render_enqueue_textured_tmd copies each primitive record head word to 0x1f80001c and reads +0x1d (length in words) and +0x1f (GPU code)	WIP (game-gte)
 RenderModelRow	0x24	supported	asm;render_active_model_rows 36-byte overlay records: light +2, model +4, time +6, scale +8, translation +0x10, angle +0x18, AnimSlot pointer +0x20	WIP field names; untouched ranges opaque
-ResourceState	0x68	supported	asm;game loop clears 0x1a words;src/game/resource_startup.c field accesses;map_object_asset_index and render_sprite_record field accesses;player_reload_map_resources field accesses	WIP field names (game-c, game-b, game-d)
+ResourceState	0x68	supported	asm;game loop clears 0x1a words;src/game/map/resource_startup.c field accesses;map_object_asset_index and render_sprite_record field accesses;player_reload_map_resources field accesses	WIP field names (game-c, game-b, game-d)
 SaveData	0x5c00	supported	asm;card_payload_capture_game_state/card_payload_restore_game_state copy every field at CARD_DATA (block moves and lw/lh/lb copies), memory_card_read_slot/memory_card_write_slot pass it	WIP (game-top2)
-SaveHeader	0x280	supported	asm;src/game/memory_card_events.c game.memory_card_events (memory_card_write_slot builds it at sp+616, 0x280 copy, checksum +0x200)	WIP (game-d)
+SaveHeader	0x280	supported	asm;src/game/save/memory_card_events.c game.memory_card_events (memory_card_write_slot builds it at sp+616, 0x280 copy, checksum +0x200)	WIP (game-d)
 ScratchCount	0x20	supported	asm;menu_render_item_model/render_player_weapon/render_animated_object copy GraphicsRuntime+0x159bc..0x159c4 to 0x1f800078..80 and back;render_enqueue_textured_tmd counters and CLUT offset 0x1f800084	WIP (game-gte)
 ScratchDraw	0x20	supported	asm;scratchpad 0x1f800074.. holds the map layer MATRIX (render_map_cell_object) or the model counters (menu_render_item_model)	WIP (game-gte)
 ScratchLayer	0x18	supported	asm;render_map_cell_layers SVECTOR at 0x1f800100 handed to render_map_cell_object and the VECTOR origin at 0x1f800108	WIP (render-tu)

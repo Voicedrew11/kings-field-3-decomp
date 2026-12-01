@@ -1,6 +1,6 @@
 /*
  * END.EXE: the ending. main sets up the display and sound, plays the closing
- * movies (src/end/movie.c) and stops, leaving 0 (OPEN.EXE) in PSX.EXE's
+ * movies (src/frontend/ending/movie.c) and stops, leaving 0 (OPEN.EXE) in PSX.EXE's
  * next-program byte. When the byte after it holds 2, two more movies and a
  * one-second pause come before the last one.
  * Part of END.EXE object end.main (src/units/end/main.c).
@@ -15,7 +15,7 @@
 
 /*
  * PSX.EXE's next-program byte and the mailbox byte at 0x800102f8 that
- * PSX.EXE clears at boot (see src/psx/main.c). Both are spelled as numbers:
+ * PSX.EXE clears at boot (see src/boot/main.c). Both are spelled as numbers:
  * main builds them with lui/ori, which a symbol reference would not get.
  */
 #define NEXT_PROGRAM_BYTE ((u8 *)0x800102f0)

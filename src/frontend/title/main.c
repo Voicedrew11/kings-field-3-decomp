@@ -17,7 +17,7 @@
 #include <psyq/libc.h>
 #include "../../open/open.h"
 
-/* PSX.EXE's next-program byte and the mailbox bytes after it (see src/psx/main.c). */
+/* PSX.EXE's next-program byte and the mailbox bytes after it (see src/boot/main.c). */
 #define NEXT_PROGRAM_BYTE ((u8 *)0x800102f0)
 #define MAILBOX_BYTE_8 ((u8 *)0x800102f8)
 #define MAILBOX_BYTE_A ((u8 *)0x800102fa)

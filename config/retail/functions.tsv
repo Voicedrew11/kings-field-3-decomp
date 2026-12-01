@@ -3,7 +3,7 @@
 # Each address is qualified by image: the programs share load windows and the FDAT overlays share one window inside GAME.EXE's address space.
 # Function extents are WIP and may include owned jump tables/padding or miss indirect-only code.
 image	va	file_offset	size	body_size	fragments	kind	confidence	name	labels	provenance	note
-PSX.EXE	0x80010038	0x838	0xe0	0xe0	1	function	proven	main		jal from __SN_ENTRY_POINT (2MBYTE.OBJ)	ends before 2MBYTE.OBJ's __main; rebuilt byte-identical from src/psx/main.c; tier=proven (jal x1)
+PSX.EXE	0x80010038	0x838	0xe0	0xe0	1	function	proven	main		jal from __SN_ENTRY_POINT (2MBYTE.OBJ)	ends before 2MBYTE.OBJ's __main; rebuilt byte-identical from src/boot/main.c; tier=proven (jal x1)
 PSX.EXE	0x80010118	0x918	0x8	0x8	1	function	mips-return-carve			scripts/kf/audit_functions.py	Psy-Q library band; anonymous WIP start; tier=proven (jal x1); previous-return+return-delimited-valid-code
 PSX.EXE	0x80010120	0x920	0xac	0xac	1	function	entry	start		PS-X EXE header pc0	WIP boundary read from asm: clears .bss, sets the stack and gp, calls two routines, then break; tier=proven (PS-X EXE entry)
 PSX.EXE	0x800101dc	0x9dc	0x10	0x10	1	function	mips-call-carve			scripts/kf/audit_functions.py	Psy-Q library band; anonymous WIP start; tier=proven (jal x1); jal-target x1+first-unconditional-transfer

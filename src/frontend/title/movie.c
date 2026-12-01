@@ -2,7 +2,7 @@
  * OPEN.EXE's movie player: plays one of the five opening movies up to its
  * last frame or until a button is pressed, fading the CD audio in and out,
  * then restores the 640-wide title display. The str* functions are END.EXE's
- * (src/end/movie.c) Sony movie-sample player, bar the CdRead2 mode.
+ * (src/frontend/ending/movie.c) Sony movie-sample player, bar the CdRead2 mode.
  * Part of OPEN.EXE object open.movie (src/units/open/movie.c).
  */
 #include <kf/lib/address.h>
