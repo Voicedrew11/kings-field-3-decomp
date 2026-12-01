@@ -10,6 +10,8 @@ from scripts.kf.model import (
     Claim,
     DataClaim,
     DataIdentity,
+    implementation_includes,
+    include_edges,
     scan_claims,
     scan_rodata_claims,
     scan_sdata_claims,
@@ -121,17 +123,76 @@ class ClaimScanTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'cyclic'):
                 scan_claims(source)
 
-    def test_fragment_cannot_take_unit_data_ownership(self) -> None:
+    def test_shared_fragment_cannot_take_unit_data_ownership(self) -> None:
         with tempfile.TemporaryDirectory(prefix="kf-shared-") as directory:
             root = Path(directory)
             source = root / 'unit.c'
             source.write_text('#include "shared.inc"\n')
+            shared = frozenset({(root / 'shared.inc').resolve()})
             for declaration, message in (('DATA(0x80030000, 4, ".data")\nint datum;\n',
                                           'image-qualified DATA_AT'),
                                          ('RODATA(0x80030000, 4)\n', 'must not own')):
                 (root / 'shared.inc').write_text(declaration)
                 with self.assertRaisesRegex(ValueError, message):
-                    scan_source(source)
+                    scan_source(source, shared_fragments=shared)
+
+    def test_private_fragment_owns_plain_data_but_no_ranges(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf-private-") as directory:
+            root = Path(directory)
+            (root / 'game').mkdir()
+            (root / 'units').mkdir()
+            source = root / 'units/unit.c'
+            fragment = root / 'game/part.c'
+            source.write_text('#include "../game/part.c"\n')
+            fragment.write_text('/* head */\nDATA(0x80030000, 4, ".data")\nint datum = 1;\n')
+            _claims, data = scan_source(source)
+            self.assertEqual([(d.image, d.va, d.name, d.source, d.line) for d in data],
+                             [(None, 0x80030000, "datum", fragment, 2)])
+            fragment.write_text('SDATA(0x80030000, 4)\n')
+            with self.assertRaisesRegex(ValueError, 'range claims stay in the unit source'):
+                scan_source(source)
+
+    def test_c_fragments_follow_in_include_order_with_their_locations(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf-fragments-") as directory:
+            root = Path(directory)
+            for folder in ('units/game', 'game/gfx', 'game/anim'):
+                (root / folder).mkdir(parents=True)
+            wrapper = root / 'units/game/display.c'
+            first = root / 'game/gfx/display.c'
+            second = root / 'game/anim/anim.c'
+            nested = root / 'game/anim/anim_list.c'
+            wrapper.write_text('#include <kf/lib/address.h>\n'
+                               '#include <game/render.h>\n'
+                               'RODATA(0x80011000, 0x10)\n'
+                               '#include "../../game/gfx/display.c"\n'
+                               '#include "../../game/anim/anim.c"\n')
+            first.write_text('#include <game/render.h>\n'
+                             'ADDRESS(0x80010000, 0x10)\nvoid gfx_init(void) {}\n')
+            second.write_text('ADDRESS(0x80010010, 0x10)\nvoid anim_first(void) {}\n'
+                              '#include "anim_list.c"\n'
+                              'ADDRESS(0x80010030, 0x10)\nvoid anim_last(void) {}\n')
+            nested.write_text('ADDRESS_AT("GAME", 0x80010020, 0x10)\n'
+                              'ADDRESS_AT("OPEN", 0x80020020, 0x10)\n'
+                              'void anim_list(void) {}\n')
+            claims, _data = scan_source(wrapper)
+            self.assertEqual([(c.name, c.image, c.source, c.line) for c in claims], [
+                ('gfx_init', None, first, 2),
+                ('anim_first', None, second, 1),
+                ('anim_list', 'GAME', nested, 1),
+                ('anim_list', 'OPEN', nested, 2),
+                ('anim_last', None, second, 4),
+            ])
+            self.assertEqual(implementation_includes(wrapper), (first, second, nested))
+            self.assertEqual(
+                [(edge.includer, edge.line, edge.target) for edge in include_edges(wrapper)],
+                [(wrapper, 4, first), (wrapper, 5, second), (second, 3, nested)])
+            # A copy of the wrapper compiled elsewhere reaches the same fragments
+            # through the real wrapper's directory on the include path.
+            copy = root / 'copy.c'
+            copy.write_text(wrapper.read_text())
+            with self.assertRaises(FileNotFoundError):
+                scan_claims(copy)
+            self.assertEqual(scan_claims(copy, include_dirs=(wrapper.parent,)), claims)
 
     def test_fragment_data_at_claims_keep_their_fragment(self) -> None:
         with tempfile.TemporaryDirectory(prefix="kf-shared-") as directory:

@@ -97,6 +97,50 @@ int probe(Object *object, const Template *definition) {
                    if row["file"] == "include/probe.h"}
         self.assertEqual(classes, {"declaration", "enum-definition"})
 
+    def test_statement_macro_bodies_from_other_files_are_attributed(self) -> None:
+        # A statement macro's last body token ends the expansion, where libclang
+        # finds no token: the census reads the definition instead, whether the
+        # macro sits in a private header, an earlier fragment or the same file.
+        macros = """typedef struct Effect { int reach; unsigned height; short x, y; } Effect;
+#define REACH(e, r)    \\
+    (e)->reach = (r);  \\
+    (e)->height = (r) | 0x80000000
+#define CLEAR(e) (e)->x = 0; (e)->y = 0
+#define LIMIT 0x40
+#define CAP(e) REACH(e, LIMIT); (e)->x = 9
+"""
+        use = """void hit(Effect *e) {
+    REACH(e, 3);
+    CLEAR(e);
+    CAP(e);
+}
+"""
+        layouts = {
+            "header": ({"include/effect_local.h": macros,
+                        "src/probe.c": "#include <effect_local.h>\n" + use},
+                       "include/effect_local.h", 1),
+            "fragment": ({"src/probe.c": '#include "a.inc"\n#include "b.inc"\n',
+                          "src/a.inc": macros, "src/b.inc": use}, "src/a.inc", 0),
+            "same file": ({"src/probe.c": macros + use}, "src/probe.c", 7),
+        }
+        for label, (sources, defined, shift) in layouts.items():
+            with self.subTest(layout=label):
+                report = census(sources)
+                text = sources[defined]
+                where = "src/b.inc" if label == "fragment" else "src/probe.c"
+                rows = sorted((row["line"] - shift, row["constant"], row["value"], row["spelled"])
+                              for row in report["sites"] if row["file"] == where
+                              and row["origin"] == "macro-constant")
+                # CAP's nested LIMIT counts once per use (reach and height).
+                self.assertEqual(rows, [
+                    (2, "REACH", 0x80000000, f"{defined}:{text.index('0x80000000')}"),
+                    (3, "CLEAR", 0, f"{defined}:{text.index('= 0;') + 2}"),
+                    (3, "CLEAR", 0, f"{defined}:{text.rindex('= 0') + 2}"),
+                    (4, "CAP", 9, f"{defined}:{text.index('= 9') + 2}"),
+                    (4, "CAP", 0x40, f"{defined}:{text.index('0x40')}"),
+                    (4, "CAP", 0x40, f"{defined}:{text.index('0x40')}"),
+                ])
+
     def test_flow_joins_one_domain_and_quantities_stay_apart(self) -> None:
         report = census({"include/probe.h": HEADER, "src/probe.c": """#include <probe.h>
 void start(Object *object, unsigned char action) {

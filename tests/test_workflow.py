@@ -71,6 +71,39 @@ class ManifestTests(unittest.TestCase):
                 body.write_text('int sample(void) { return 2; }\n')
                 self.assertNotEqual(before, progress.input_hash(sample_current(100).unit, manifest))
 
+    def test_c_fragment_is_a_transitive_build_and_progress_dependency(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'src/units/game').mkdir(parents=True)
+            (root / 'src/game/core').mkdir(parents=True)
+            (root / 'src/game/sample.c').write_text('#include "core/main.c"\n')
+            (root / 'src/units/game/sample.c').write_text('#include "../../game/sample.c"\n')
+            body = root / 'src/game/core/main.c'
+            body.write_text('int sample(void) { return 1; }\n')
+            unit = Unit("game.sample", "GAME.EXE", "src/units/game/sample.c",
+                        "gcc260-o2-g8", sample_current(100).unit.functions)
+            manifest = load_manifest()
+            with mock.patch.object(graph, 'REPO', root), \
+                    mock.patch.object(progress, 'REPO', root), \
+                    mock.patch.object(progress, 'toolchain_identity', return_value='test'):
+                self.assertEqual(graph.IncludeScanner().headers(unit.source),
+                                 ['src/game/core/main.c', 'src/game/sample.c'])
+                # The delink edge reads claims in fragments as well as unit sources.
+                self.assertEqual(graph._fragment_inputs([unit]),
+                                 ['src/game/core/main.c', 'src/game/sample.c'])
+                before = progress.input_hash(unit, manifest)
+                body.write_text('int sample(void) { return 2; }\n')
+                self.assertNotEqual(before, progress.input_hash(unit, manifest))
+
+    def test_delink_edge_depends_on_shared_fragments(self) -> None:
+        manifest = load_manifest()
+        units = [unit for unit in manifest.units if unit.unit == "fdat_047.main"]
+        self.assertTrue(units)
+        self.assertEqual(graph._fragment_inputs(units), [
+            "src/fdat/shared/area_disable_actor_range.inc",
+            "src/fdat/shared/area_interact_item_containers.inc",
+        ])
+
     def test_repository_manifest_has_valid_reconstruction_units(self) -> None:
         manifest = load_manifest()
         self.assertIn("gcc260-o2-g8", manifest.profiles)

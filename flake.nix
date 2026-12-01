@@ -341,14 +341,15 @@
         '';
       };
 
+      # The emulator is not an input: PCSX_REDUX_BIN and PCSX_REDUX_BIOS come
+      # from the boot shell (devShells.boot), so the default shell does not
+      # need the pinned PCSX-Redux download.
       emulatorCommand = mode: pkgs.writeShellApplication {
         name = "kf-run-${mode}";
-        runtimeInputs = [ analysisPython pcsxRedux pkgs.git ];
+        runtimeInputs = [ analysisPython pkgs.git ];
         text = ''
           repo="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
           export KINGS_FIELD_DIR="$repo"
-          export PCSX_REDUX_BIN="${pcsxRedux}/bin/pcsx-redux"
-          export PCSX_REDUX_BIOS="${pcsxRedux.openbios}"
           cd "$repo"
           exec python3 -m scripts.kf.emulator ${mode} "$@"
         '';
@@ -414,7 +415,6 @@
           ghidraWithPlugins
           objdiff-cli
           objdiff
-          pcsxRedux
         ] ++ (with pkgs; [
           # Binary analysis and emulation.
           jdk21
@@ -481,8 +481,7 @@
           echo "[kings-field-3] compiler        : Sony GNU C 2.60 CC1PSX (DOSBox-X); GAME: cc1psx-260r (2.6.0 + 1994-08-07 reload); native cpppsx-260 preprocesses" >&2
           echo "[kings-field-3] compiler probes : cc1psx-260/cpppsx-260 and cc1psx-257/cpppsx-257 rebuilds" >&2
           echo "[kings-field-3] analysis        : ghidra + PSX loader, pyghidra, psy-k, radare2, mipsel binutils" >&2
-          echo "[kings-field-3] PSX emulator    : pcsx-redux ${pcsxRedux.version}" >&2
-          echo "[kings-field-3] runtime checks  : kf-run-retail / kf-run-candidate" >&2
+          echo "[kings-field-3] runtime checks  : kf-run-retail / kf-run-candidate (boot needs nix develop .#boot)" >&2
           echo "[kings-field-3] executable chain: source -> ASPSX -> PSYLINK -> CPE2X; run kf build" >&2
           echo "[kings-field-3] objdiff views   : native Psy-Q objects -> ELF reader" >&2
           echo "[kings-field-3] Python RE stack : run 'kf-python-sync' once, then 'splat ...'" >&2
@@ -626,6 +625,18 @@
           packages = [ gcc257Probe.debug gcc257Probe.instrumented ];
           shellHook = shell.shellHook;
         };
+        # The default shell plus PCSX-Redux for kf-run-retail / kf-run-candidate.
+        # Its pinned download is gone (docs/executable-linking.md#boot-shell).
+        boot = pkgs.mkShell {
+          inputsFrom = [ shell ];
+          packages = [ pcsxRedux ];
+          # mkShell already runs the default shell's hook (inputsFrom).
+          shellHook = ''
+            export PCSX_REDUX_BIN="${pcsxRedux}/bin/pcsx-redux"
+            export PCSX_REDUX_BIOS="${pcsxRedux.openbios}"
+            echo "[kings-field-3] PSX emulator    : pcsx-redux ${pcsxRedux.version}" >&2
+          '';
+        };
       };
 
       checks.${system} = {
@@ -637,7 +648,6 @@
         ghidra-psx-loader-discovery = ghidraPluginTests;
         retail-config = retailConfigTests;
         objdiff-mips = objdiffMipsTests;
-        pcsx-redux = pcsxRedux;
       };
     };
 }

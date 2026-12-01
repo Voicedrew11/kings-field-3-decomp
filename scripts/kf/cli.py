@@ -113,8 +113,12 @@ def parser() -> argparse.ArgumentParser:
     configure = subs.add_parser("configure", help="generate build/build.ninja")
     configure.add_argument("--retail-dir", type=Path)
 
-    clangd = subs.add_parser("clangd", help="refresh editor commands and select shared-source context")
-    clangd.add_argument("--image", choices=tuple(IMAGE_ALIASES))
+    clangd = subs.add_parser(
+        "clangd", help="refresh editor commands (unit sources and included fragments) "
+        "and select shared-source context")
+    clangd.add_argument("--image", choices=tuple(IMAGE_ALIASES),
+                        help="image whose unit supplies a shared source's or fragment's "
+                        "context (remembered; default game, the largest program)")
     clangd.add_argument("--mode", choices=("modern", "retail"))
 
     types = subs.add_parser("check-types", help="check C sources with modern scoped enum types")
@@ -190,7 +194,11 @@ def parser() -> argparse.ArgumentParser:
     trial = subs.add_parser(
         "try", help="compile one unit and diff it per function against its module target"
     )
-    trial.add_argument("--unit", required=True)
+    trial.add_argument("--unit")
+    trial.add_argument("--function",
+                       help="compare one function; its unit comes from build/gen/bindings.tsv")
+    trial.add_argument("--image", choices=tuple(IMAGE_ALIASES),
+                       help="the image of a --function that several images share")
     trial.add_argument("--source", type=Path)
     trial.add_argument("--context", type=int, default=2)
     trial.add_argument("--no-flow", action="store_true",
@@ -268,6 +276,11 @@ def parser() -> argparse.ArgumentParser:
         help="alias for build; --compare-only inspects existing EXEs",
     )
     link_parser.add_argument("link_args", nargs=argparse.REMAINDER)
+    layout_parser = subs.add_parser(
+        "layout", add_help=False,
+        help="source layout: token snapshot/verify, apply units_map.tsv, rewrite-paths",
+    )
+    layout_parser.add_argument("layout_args", nargs=argparse.REMAINDER)
     return root
 
 
@@ -293,6 +306,10 @@ def main(argv: list[str] | None = None) -> int:
         from scripts.kf.executable import main as link_main
 
         return link_main(raw[1:])
+    if raw and raw[0] == "layout":
+        from scripts.kf.layout import main as layout_main
+
+        return layout_main(raw[1:])
     args = parser().parse_args(raw)
     try:
         if args.command == "init":
@@ -309,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
             from scripts.kf.clangd import generate, selected_mode
 
             count, image = generate(image=args.image, mode=args.mode)
-            print(f"[clangd] compile_commands.json: {count} C sources; "
+            print(f"[clangd] compile_commands.json: {count} C sources and fragments; "
                   f"shared-source context: {image}; type mode: {selected_mode()}")
             return 0
         if args.command == "check-types":
@@ -360,7 +377,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "try":
             from scripts.kf.trial import compare
 
-            return compare(args.unit, args.source, args.context, flow=not args.no_flow)
+            if args.unit is None and args.function is None:
+                raise ValueError("kf try needs --unit or --function")
+            return compare(args.unit, args.source, args.context, flow=not args.no_flow,
+                           function=args.function, image=args.image)
         if args.command == "hypotheses":
             from scripts.kf.hypotheses import run
 

@@ -125,6 +125,7 @@ def _source_data_sizes(preprocessed: Path, names: tuple[str, ...],
     """
     from scripts.kf.lnk import read
     from scripts.kf.sdk import assemble_many
+    from scripts.psxbuild.sdk import single_file_number
 
     content = preprocessed.read_bytes()
     marker = '__kf_source_data_sizes'
@@ -139,8 +140,7 @@ def _source_data_sizes(preprocessed: Path, names: tuple[str, ...],
     # The native cc1psx port numbers the `.file`/`.loc` of each source it
     # enters (an included `.inc` fragment is file 2); ASPSX accepts only the
     # DOS CC1PSX's single file number. Debug directives do not affect the table.
-    assembly.write_bytes(re.sub(rb'(?m)^(\s*\.(?:file|loc)\s+)\d+', rb'\g<1>1',
-                                assembly.read_bytes()))
+    assembly.write_bytes(single_file_number(assembly.read_bytes()))
     obj = read(assemble_many(scratch, ('UNIT', 'SIZES'), small_data)['SIZES'])
     symbols = [symbol for symbol in obj.symbols.values() if symbol.name == marker]
     if len(symbols) != 1 or symbols[0].section is None or symbols[0].common:
@@ -200,7 +200,10 @@ def compile_source(
                              'KF_GCC257_SOURCE_SHA256': hashlib.sha256(source.read_bytes()).hexdigest()}
         if trace_function is not None:
             trace_environment['KF_GCC257_TRACE_FUNCTION'] = trace_function
-    data_claims = (tuple(claim for claim in scan_data_claims(source)
+    # Fragments resolve as cpp finds them: beside the includer, then -I, so a
+    # disposable copy compiled elsewhere still reaches its unit's fragments.
+    data_claims = (tuple(claim for claim in scan_data_claims(source,
+                                                             include_dirs=tuple(include_dirs))
                          if claim.image is None or claim.image == image_key(image).upper())
                    if source.suffix.lower() == '.c' else ())
     source_sizes = {}

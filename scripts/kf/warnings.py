@@ -21,6 +21,19 @@ from scripts.kf.compile import C_COMPILERS
 from scripts.kf.paths import BUILD, REPO
 
 
+# A diagnostic's file as the preprocessor spelled it: an included fragment
+# reads `<includer dir>/../<path>`, which differs per includer.
+LOCATION_RE = re.compile(r"^([^:\s]+)(?=:\d+:)")
+
+
+def normalize_location(line: str, repo: Path, sdk: Path) -> str:
+    """Repository-relative, `..`-free diagnostic location (SDK paths as SDK/)."""
+    match = LOCATION_RE.match(line)
+    if match:
+        line = os.path.normpath(match[1]) + line[match.end():]
+    return line.replace(str(repo) + "/", "").replace(str(sdk) + "/", "SDK/")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=BUILD / "warning-audit")
@@ -176,7 +189,7 @@ def main(argv=None):
             for line in (repo / row["log"]).read_text().splitlines():
                 if "warning:" not in line:
                     continue
-                clean = line.replace(str(repo) + "/", "").replace(str(sdk) + "/", "SDK/")
+                clean = normalize_location(line, repo, sdk)
                 unique.add(clean)
                 origins[
                     "sdk"
