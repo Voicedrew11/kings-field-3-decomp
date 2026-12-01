@@ -10,7 +10,7 @@ decompilation targets: four linked programs and the 28 code modules of
 | `OPEN.EXE` | opening program | `0x80011000..0x80040800` | 34 |
 | `GAME.EXE` | main game program | `0x80011000..0x8009c800` | 593 |
 | `END.EXE` | ending program | `0x80011000..0x80037800` | 13 |
-| `FDAT_nnn.BIN` (28) | area code modules loaded by `GAME.EXE` | `0x801e8308..` +`0x800`/`0x1000` | 436 |
+| `FDAT_nnn.BIN` (28) | area code modules loaded by `GAME.EXE` | `0x801e8308..` +`0x800`/`0x1000` | 437 |
 
 `OPEN.EXE`, `GAME.EXE` and `END.EXE` occupy the same RAM window at different
 times. They are not sections of one executable. The same virtual address can
@@ -27,10 +27,11 @@ window inside `GAME.EXE`'s address space. A module calls `GAME.EXE` functions
 directly; those calls are cross-image references that stay unmodeled targets
 until `GAME.EXE`'s owner is linked against the module. Each module starts
 with its id (5 to `0x20`), 32 handler pointers, and the id plus `0x20` at
-`0x84`; `GAME.EXE` calls the handlers through that table. The modules use
-`GAME.EXE`'s `$gp` (`0x8009C214`). `kf build` links each module on its own,
-as a raw archive entry whose references into `GAME.EXE` resolve to that
-program's identity addresses
+`0x84`; `GAME.EXE` calls the handlers through that table. No module touches
+`$gp`: the modules read `GAME.EXE`'s data, small data included, with
+`lui`/low pairs, and their units compile `-G0`. `kf build` links each
+module on its own, as a raw archive entry whose references into `GAME.EXE`
+resolve to that program's identity addresses
 ([the linking guide](executable-linking.md#fdat-modules)).
 
 Every authoritative address is keyed by `(image, va)`. One objdiff project

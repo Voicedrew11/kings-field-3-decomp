@@ -4,9 +4,10 @@
 > about retail bytes, linker order, SDK versions or compiler probes describe that
 > game. For King's Field III (`SLUS-00255`) they are hypotheses until re-proven.
 
-The active [data matching campaign](data-matching-campaign.md) distinguishes
-strict claimed-object comparison from complete reachable-data ownership and
-linked-image closure. The historical first-pass results below do not establish
+Strict claimed-object comparison is not complete reachable-data ownership or
+linked-image closure (`GAME.EXE` is not linked yet); the
+[ownership board](function-and-data-inventory.md#ownership-board) tracks the
+remaining ownership. The historical first-pass results below do not establish
 that closure.
 
 King's Field II needs the same broad loop as Vostok/Gruntz—split retail bytes into
@@ -229,11 +230,11 @@ incremental Ninja graph. The normal commands are:
 | `kf clangd [--image I]` | write `compile_commands.json` with an entry per unit source and per fragment, each fragment compiled in its unit's context |
 | `kf match [--unit ID]` | build, identify content-changed base objects, and summarize scores |
 | `kf status [--json] [--all]` | report current state without building or writing |
-| [`kf casts [--kind K] [--scope S] [--list\|--json]`](cast-audit.md) | parse every selected target-C unit variant and count written C-style casts once by spelling location, including shared macros and headers |
-| [`kf enums [--value N] [--duplicates] [--json]`](enum-comparison.md) | compare evaluated enum names across source/image variants as leads for semantic review |
-| [`kf literals [--domains] [--member TEXT] [--value N] [--output PATH]`](enum-domain-plan.md) | census every written integer literal and enum constant by semantic sink (field, parameter, return, case subject, index, mask, shift, arithmetic, declaration), join sinks connected by value flow into candidate enum domains with KF1 counterparts, and reconcile all written numeric tokens |
+| `kf casts [--kind K] [--scope S] [--list\|--json]` | parse every selected target-C unit variant and count written C-style casts once by spelling location, including shared macros and headers |
+| `kf enums [--value N] [--duplicates] [--json]` | compare evaluated enum names across source/image variants as leads for semantic review |
+| `kf literals [--domains] [--member TEXT] [--value N] [--output PATH]` | census every written integer literal and enum constant by semantic sink (field, parameter, return, case subject, index, mask, shift, arithmetic, declaration), join sinks connected by value flow into candidate enum domains with KF1 counterparts, and reconcile all written numeric tokens |
 | [`kf parameters [--all] [--json]`](parameter-inventory.md) | inventory enum/record argument names, declarations and definitions in both modern and retail views for individual semantic review |
-| [`kf resources census FILE --offset N --length N --stride N --field-offset N --encoding E [--json]`](resource-census.md) | count an explicitly identified binary record field with row and byte references |
+| `kf resources census FILE --offset N --length N --stride N --field-offset N --encoding E [--json]` | count an explicitly identified binary record field with row and byte references |
 | `kf check [--strict]` | fail on data mismatches/incomplete comparisons, known-reference ownership gaps, unfaithful target relink/placement, non-exact vendored source verification, unchanged-input regressions, lost banked rows, or invalid/stale reports |
 | `kf verify roundtrip [--image I] [--unit ID] [--output PATH]` | relink manifested target ELF sections at claim-derived addresses with pinned GNU ld and compare all initialized bytes with verified retail |
 | `kf bank [--unit ID] [--dirty]` | manually update all fresh scores, or only selected units when every selected function is exactly 100% |
@@ -325,9 +326,8 @@ is the only one in its section is placed at that claim: in `.bss`, or in
 `.sbss` for a small request of a `-G8` unit. A unit whose `.sdata` holds
 only its `SDATA()` literal range places that section at the range's start. Synthetic tails imitating the probe assembler
 are not appended to retail claims: source alignment/extent differences remain
-real comparison failures. See the [placement evidence](../config/evidence/target_roundtrip_layout.md)
-for known conflicts. This is not yet a linked reconstruction or a check of all
-config-only reachable storage.
+real comparison failures. This is not yet a linked reconstruction or a check
+of all config-only reachable storage.
 
 `kf check` applies the target-relink and known-reference closure gates only to
 images that at least one source unit claims; an image without units has
@@ -398,9 +398,9 @@ Both objdiff front ends are built from the same pinned 3.7.3 source with
 bytes, padding, ordered relocation rows and BSS extents; report data totals
 also account for extra base storage. `tests/objdiff_data_smoke.py` verifies
 positive and negative MIPS controls in both directions through `diff` and
-`report generate`. See the [data campaign](data-matching-campaign.md) for the
-remaining ownership and linked-image boundary; a native data score is not
-complete reachable-byte coverage.
+`report generate`. See the [ownership board](function-and-data-inventory.md#ownership-board)
+for the remaining ownership boundary; a native data score is not complete
+reachable-byte coverage.
 
 `tests/objdiff_mips_smoke.py` uses only synthetic functions. One checks ordinary
 instruction matching; a second 100% calibration covers an external JAL, a
