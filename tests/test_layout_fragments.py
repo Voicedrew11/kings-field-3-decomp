@@ -147,9 +147,10 @@ class FragmentRuleTests(unittest.TestCase):
                                     Path("src/units/fdat_047/fdat_047.c"))
 
     def test_repository_units_follow_the_wrapper_rule(self) -> None:
-        # The rule is on: every unit but the split and FDAT ones (exempt until
-        # layout stages 3 and 4) has its wrapper, and exactly the 18 whole
-        # units moved in stage 2 do; the exempt ones still have old sources.
+        # The rule is on: every unit but the pending split and FDAT ones
+        # (exempt until layout stages 3 and 4) has its wrapper: the 18 whole
+        # units moved in stage 2 and each of the 9 splits that has landed;
+        # the exempt ones still have old sources.
         manifest = load()
         self.assertTrue(manifest_module.PENDING_SPLIT_UNITS
                         <= {unit.unit for unit in manifest.units})
@@ -161,10 +162,11 @@ class FragmentRuleTests(unittest.TestCase):
                 wrapped.append(unit.unit)
             else:
                 exempt.append(unit.unit)
-        self.assertEqual(len(wrapped), 18)
+        pending = len(manifest_module.PENDING_SPLIT_UNITS)
+        self.assertEqual(len(wrapped), 18 + 9 - pending)
         self.assertTrue(all(name in manifest_module.PENDING_SPLIT_UNITS
                             or name.startswith("fdat_") for name in exempt))
-        self.assertEqual(len(exempt), 9 + 28)
+        self.assertEqual(len(exempt), pending + 28)
 
     def test_path_length_limit_comes_from_the_assembler_probe(self) -> None:
         paths = ['src/game/a.c', 'src/maps/059_first_level_of_the_royal_cemetery/map.c']
