@@ -138,8 +138,10 @@ class FragmentRuleTests(unittest.TestCase):
                                     Path("src/game/sample.c"))
             # Split units (stage 3) and FDAT units (stage 4) keep their old
             # sources until their stage, but a wrapper must be named right.
-            _check_wrapper_path(Path("u"), "game.display", "GAME.EXE",
-                                Path("src/game/display.c"))
+            with mock.patch.object(manifest_module, "PENDING_SPLIT_UNITS",
+                                   frozenset({"game.display"})):
+                _check_wrapper_path(Path("u"), "game.display", "GAME.EXE",
+                                    Path("src/game/display.c"))
             _check_wrapper_path(Path("u"), "fdat_047.main", "FDAT_047.BIN",
                                 Path("src/fdat/fdat_047.c"))
             with self.assertRaisesRegex(ValueError, "must be src/units/fdat_047/main.c"):

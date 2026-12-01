@@ -43,9 +43,6 @@ UNIT_WRAPPER_ROOT = "src/units"
 # TODO(layout stage 3): the 9 split units; delete each name as its split lands.
 PENDING_SPLIT_UNITS = frozenset({
     "game.player_runtime",
-    "game.view",
-    "game.display",
-    "game.map_object",
     "game.actor_runtime",
     "game.effect_runtime",
     "game.event_pose_interpolate",
