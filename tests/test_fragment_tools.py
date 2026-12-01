@@ -20,6 +20,7 @@ from scripts.kf import booleans, casts, parameters
 from scripts.kf.clangd import commands, generate, prefix_path, prefix_text
 from scripts.kf.fragments import inclusions
 from scripts.kf.manifest import Manifest, Profile, Unit
+from scripts.kf.warnings import normalize_location
 
 
 SOURCES = {
@@ -270,6 +271,17 @@ class AuditCoverageTests(unittest.TestCase):
             self.assertIn("src/lib/shared_tail.c", coverage["included_files"])
             names = {(row["file"], row["name"]) for row in report["parameters"]}
             self.assertIn(("src/lib/shared.c", "value"), names)
+
+    def test_warning_locations_name_a_fragment_once_for_all_includers(self) -> None:
+        repo, sdk = Path("/checkout"), Path("/sdk")
+        lines = {
+            normalize_location(f"/checkout/src/units/{image}/../../lib/shared.c:9:5: "
+                               "warning: unused [-Wunused]", repo, sdk)
+            for image in ("game", "open")
+        }
+        self.assertEqual(lines, {"src/lib/shared.c:9:5: warning: unused [-Wunused]"})
+        self.assertEqual(normalize_location("/sdk/LIBGPU.H:3:1: warning: x", repo, sdk),
+                         "SDK/LIBGPU.H:3:1: warning: x")
 
 
 if __name__ == "__main__":
