@@ -4,8 +4,6 @@
  * Part of GAME.EXE object game.movie_play (src/units/game/movie_play.c).
  */
 #include <kf/lib/address.h>
-#include <kf/lib/types.h>
-#include <sys/types.h>
 #include <game/core/misc.h>
 
 ADDRESS(0x80061bc4, 0x20)

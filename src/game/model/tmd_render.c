@@ -8,21 +8,9 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/core/data.h>
 #include <game/gfx/render.h>
 #include <INLINE.H>
-#include <psyq/cd.h>
-#include <psyq/libc.h>
-#include <GTEMAC.H>
-#include <kf/lib/null.h>
 #include <game/sound/sound.h>
-#include <game/actor/actor.h>
-#include <game/map_object/map_object.h>
-#include <stdarg.h>
-#include <MALLOC.H>
-#include <RAND.H>
-#include <game/cd/cd.h>
-#include <game/player/player.h>
 
 /*
  * Draws part id of the model in SCRATCH->model from the projected vertices in

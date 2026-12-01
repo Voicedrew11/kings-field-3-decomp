@@ -348,6 +348,23 @@ class ScannerTests(unittest.TestCase):
         self.assertIsNone(fragment_include("#include <game/x.c>"))
         self.assertIsNone(fragment_include('#include "x.c" trailing'))
 
+    def test_thin_wrapper_head_stays_within_100_columns(self) -> None:
+        def row(unit: str, target: str) -> layout.MapRow:
+            return layout.MapRow(unit, "FDAT_059.BIN", "src/fdat/fdat_059.c",
+                                 f"src/units/fdat_059/{unit.split('.')[1]}.c", "moved",
+                                 target=target)
+
+        short = layout.thin_wrapper(row("fdat_059.main", "src/maps/059_a/map.c"), [])
+        self.assertEqual(short[0], "/* FDAT_059.BIN object fdat_059.main (WIP module boundary): "
+                                   "maps/059_a/map.c. */")
+        long = layout.thin_wrapper(
+            row("fdat_059.main", "src/maps/059_first_level_of_the_royal_cemetery/map.c"), [])
+        self.assertEqual(long[:3], [
+            "/* FDAT_059.BIN object fdat_059.main (WIP module boundary):",
+            " * maps/059_first_level_of_the_royal_cemetery/map.c. */",
+            "#include <kf/lib/address.h>"])
+        self.assertTrue(all(len(line) <= 100 for line in long))
+
     def test_header_safety(self) -> None:
         fixture = Fixture()
         try:

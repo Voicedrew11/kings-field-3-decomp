@@ -30,9 +30,10 @@ returns it loads the index that program left in the byte at `0x800102F0`.
 (entries 2, 5, ..., 83: the third member of each area's triplet; the other
 entries are data) at `0x801E8308`. The modules share `GAME.EXE`'s address
 space and call straight into its code; each starts with an id word and 32
-handler pointers that `GAME.EXE` calls through. They are named by archive
-entry (`--image fdat_005`) because the area each one belongs to is not yet
-proven. The game function counts exclude the 1,383 Psy-Q library functions
+handler pointers that `GAME.EXE` calls through. Their image keys stay
+archive entries (`--image fdat_005`); entry *nnn* is the module of area
+(*nnn* - 2) / 3, and its source folder carries that area's name
+([src/maps/README.md](src/maps/README.md)). The game function counts exclude the 1,383 Psy-Q library functions
 (plus the four startup entries), which `functions_vendored.tsv` identifies
 against the Runtime Library 3.3 archives where it can (see
 [the inventory](docs/function-and-data-inventory.md#current-census)).
@@ -61,6 +62,39 @@ matched and banked. GAME and OPEN were linked against Library 3.4 and END
 against a slightly newer 3.3, which no public archive preserves, so their
 link layouts and libraries remain hypotheses. See [AGENTS.md](AGENTS.md)
 for the reconstruction rules.
+
+## Layout
+
+```
+config/          images.toml (hashes, layouts), units.toml (the 55 retail objects in
+                 link order), match_baseline.tsv; retail/ holds the curated function,
+                 data, identity and relocation inventories
+src/             the reconstructed C, by program and subsystem (src/README.md)
+  boot/          PSX.EXE, the program sequencer
+  frontend/      OPEN.EXE title/, END.EXE ending/
+  game/          GAME.EXE, the game, a folder per subsystem:
+                   core/ cd/ input/ sound/ math/ map/ save/ collision/ world/
+                   model/ anim/ gfx/ ui/ menu/ player/ actor/ effect/
+                   map_object/ event/
+  maps/          the FDAT area modules, NNN_<area>/ each, common/ for the code
+                 they share (src/maps/README.md)
+  units/         one file per retail object, <image key>/<unit>.c: a wrapper with
+                 the object's claims that includes its code in link order
+                 (src/units/README.md)
+include/         headers, mirroring src/: kf/ (claims, types, shared support),
+                 game/<subsystem>/, maps/, frontend/ (include/README.md)
+vendor/include/  SDK wrappers and declaration shims for Runtime Library 3.3
+docs/            toolchain, build, linking, matching and inventory guides
+scripts/         kf (the build, analysis and matching CLI) and psxbuild (native SDK
+                 chain); tests/ covers both
+nix/  tools/  patches/   toolchain derivations, GCC trace hooks, tool patches
+retail/  build/  generated or local, gitignored
+```
+
+The folder guides: [src/](src/README.md), [src/units/](src/units/README.md)
+(what a wrapper is, and why the retail objects keep their own files),
+[src/maps/](src/maps/README.md) (which module is which area) and
+[include/](include/README.md).
 
 <!-- match-score:start -->
 ## Match status

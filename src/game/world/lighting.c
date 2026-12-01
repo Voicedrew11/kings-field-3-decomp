@@ -6,14 +6,9 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <game/math/math.h>
-#include <game/core/memory.h>
-#include <game/core/data.h>
 #include <game/gfx/render.h>
-#include <INLINE.H>
-#include <kf/lib/null.h>
 
 /* Turns the screen tint off and empties both colour sums. */
 ADDRESS(0x80034180, 0x68)

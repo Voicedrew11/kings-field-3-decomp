@@ -7,7 +7,6 @@
 #include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
 #include <game/math/math.h>

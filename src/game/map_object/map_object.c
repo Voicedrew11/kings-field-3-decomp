@@ -6,7 +6,6 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <stdarg.h>
 #include <psyq/sdk.h>
 #include <game/core/data.h>
@@ -22,9 +21,6 @@
 #include <game/math/math.h>
 #include <game/cd/cd_stream.h>
 #include <game/player/player.h>
-#include <game/actor/actor.h>
-#include <game/effect/effect.h>
-#include <game/map/scene.h>
 
 /* Plays sound effect se at the record. */
 ADDRESS(0x8004482c, 0x30)

@@ -2,9 +2,11 @@
 #define GAME_FUNCS_H
 
 /*
- * GAME.EXE functions the reconstructed units call that are not reconstructed
- * yet, plus two unnamed SDK-band members (sdk-unmatched-version). Signatures
- * follow the reconstructed call sites only.
+ * GAME.EXE functions declared from their call sites: callers in other objects
+ * (or earlier in the same one) need them, and no subsystem header declares
+ * them yet. All ten are reconstructed now; moving each declaration into its
+ * subsystem's header is later work. Plus two unnamed SDK-band members
+ * (sdk-unmatched-version). Signatures follow the call sites.
  */
 #include <kf/lib/types.h>
 #include <sys/types.h>

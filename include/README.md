@@ -45,7 +45,7 @@ yet: GAME.EXE is not linked, and those globals are only named in `config/retail/
 | header | declares | defined in |
 |---|---|---|
 | `game/core/data.h` | GAME.EXE's globals outside the sound, CD and render headers, mostly the BSS blocks the game loop clears at start-up, and their records: `Actor`, `MapObject`, `Effect`, `MagicRecord`, `EventState`, the player record `cur_avatar_status`, map cells and layers, `FdatHandlers`, conversation records | retail (its 21 globals) |
-| `game/core/funcs.h` | functions the units called before they were reconstructed, declared from their call sites | `game/event/event_state.c`, `game/save/card_payload.c`, `game/save/card_screen.c`, `game/player/player_update.c`, `game/map_object/map_object_actions.c`, `game/gfx/movie.c`; two are not reconstructed |
+| `game/core/funcs.h` | GAME.EXE functions that callers in other objects need and no subsystem header declares yet, declared from their call sites (all ten are reconstructed; moving each into its subsystem's header is later work), and two unnamed LIBSND-shaped SDK members | `game/event/event_state.c`, `game/save/card_payload.c`, `game/save/card_screen.c`, `game/player/player_update.c`, `game/map_object/map_object_actions.c`, `game/gfx/movie.c`; the two SDK members have no source |
 | `game/core/memory.h` | word and halfword copy/fill helpers and the block arena (`HeapBlock`) | `game/core/memory.c` |
 | `game/core/misc.h` | the functions after the Effect records: sound wrappers, the event scripts' pose and stream helpers, conversation records, the movie player; `WarpDestination`, `main_end_flag` | `game/sound/audio_sound_wrappers.c`, `game/event/event_{pose,stream,scene,state}.c`, `game/ui/conversation_record.c`, `game/gfx/movie.c`, `game/gfx/movie_play.c`, `game/core/main.c` |
 | `game/cd/cd.h` | the CD and VSync state (`CdState`: frame counters, CD event ids, the ring of 24 requests, the archive table), the request kinds, the CD functions | `game/cd/cd.c`; `stream_work_buffer` retail |
@@ -72,6 +72,8 @@ yet: GAME.EXE is not linked, and those globals are only named in `config/retail/
   wrapper (`src/units/game/player_runtime.c`) when the statement covers a whole object split over several fragments
   (`actor.h`, `effect.h`, `map_object.h`, `menu.h`, `player.h`). `kf layout rewrite-paths` respells moved sources and
   headers in comments, docs and the curated TSV evidence.
+- **A fragment lists the headers it uses**, after its head comment; `kf layout trim-includes` drops a line the
+  fragment does not use when removing it leaves every including unit's tokens unchanged.
 - **Every header is guarded**, so including it again adds no tokens; the split objects' fragments rely on that. Guards
   read `<image>_<file name>_H`: `GAME_` under `game/`, `FDAT_` under `maps/`, `KF_OPEN_` and `KF_END_` under
   `frontend/`, `KF_` under `kf/`.

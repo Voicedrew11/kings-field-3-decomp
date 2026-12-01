@@ -4,21 +4,9 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
-#include <psyq/audio.h>
-#include <psyq/libc.h>
-#include <psyq/kernel.h>
-#include <game/sound/sound.h>
 #include <game/core/data.h>
-#include <game/cd/cd.h>
-#include <game/core/memory.h>
-#include <game/gfx/render.h>
-#include <game/save/card.h>
-#include <game/player/player.h>
 #include <game/menu/menu.h>
-#include <game/core/misc.h>
-#include <game/core/funcs.h>
 
 ADDRESS(0x8001dd94, 0x150)
 void menu_storage_controller(void)

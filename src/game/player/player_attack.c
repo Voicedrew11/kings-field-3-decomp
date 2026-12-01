@@ -6,7 +6,6 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <stdarg.h>
 #include <psyq/libc.h>
@@ -14,18 +13,11 @@
 #include <game/sound/sound.h>
 #include <game/gfx/render.h>
 #include <game/core/data.h>
-#include <game/menu/menu.h>
 #include <game/effect/effect.h>
-#include <game/core/misc.h>
-#include <game/map_object/map_object.h>
 #include <game/core/funcs.h>
 #include <game/player/player.h>
 #include <game/actor/actor.h>
-#include <game/map/scene.h>
-#include <kf/lib/null.h>
 #include <game/collision/collision.h>
-#include <psyq/audio.h>
-#include <game/core/memory.h>
 
 ADDRESS(0x8002c040, 0x124)
 void player_begin_weapon_attack(s32 hand)

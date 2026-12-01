@@ -6,21 +6,16 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
-#include <stdarg.h>
 #include <psyq/sdk.h>
 #include <game/core/data.h>
 #include <game/sound/sound.h>
 #include <game/cd/cd.h>
-#include <game/core/memory.h>
 #include <game/collision/collision.h>
 #include <game/gfx/render.h>
 #include <game/map/map_cell_pattern.h>
 #include <game/map_object/map_object.h>
 #include <kf/lib/null.h>
-#include <RAND.H>
 #include <game/math/math.h>
-#include <game/cd/cd_stream.h>
 #include <game/player/player.h>
 #include <game/actor/actor.h>
 #include <game/effect/effect.h>

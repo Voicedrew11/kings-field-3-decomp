@@ -17,8 +17,6 @@
 #define GAME_SCENE_MODULE
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
-#include <psyq/sdk.h>
 #include <psyq/cd.h>
 #include <psyq/kernel.h>
 #include <game/sound/sound.h>

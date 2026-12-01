@@ -1,9 +1,10 @@
 /*
- * FDAT_002.BIN object fdat_002.main (WIP module boundary): the code module of
- * area 0, Quist. resource_advance_transition loads FDAT.T entry 2 (area * 3 +
- * 2) whole into the FDAT window at 0x801e8308 and points asset_status.handlers
- * at the module's +4. The RODATA claim covers the handler table (FdatHeader,
- * 0x88 bytes) and the switch table after it. Code: maps/002_quist/map.c.
+ * FDAT_002.BIN object fdat_002.main: the code module of area 0, Quist.
+ * resource_advance_transition loads FDAT.T entry 2 (area * 3 + 2) whole into
+ * the FDAT window at 0x801e8308 and points asset_status.handlers at the
+ * module's +4. The RODATA claim covers the handler table (FdatHeader, 0x88
+ * bytes) and the switch table after it. The module is a single object, so this
+ * unit covers the whole image. Code: maps/002_quist/map.c.
  */
 #include <kf/lib/address.h>
 

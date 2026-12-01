@@ -97,6 +97,9 @@ from scripts.kf.retail import image_key
 from scripts.psxbuild.sdk import preprocessor_command
 
 DEFAULT_SNAPSHOT = Path("build/layout/snapshot")
+# The repository's comment width: a generated head comment longer than this
+# breaks after its colon.
+MAX_COLUMNS = 100
 
 # --------------------------------------------------------------------------
 # Token normalization
@@ -1001,8 +1004,12 @@ def plan_split(row: MapRow, lines: list[str], root: Path, moves: dict[str, str],
 
 def thin_wrapper(row: MapRow, claims: list[str]) -> list[str]:
     location = row.target.removeprefix("src/")
-    lines = [f"/* {row.image} object {row.unit} (WIP module boundary): {location}. */",
-             "#include <kf/lib/address.h>"]
+    head = f"/* {row.image} object {row.unit} (WIP module boundary):"
+    if len(f"{head} {location}. */") <= MAX_COLUMNS:
+        lines = [f"{head} {location}. */"]
+    else:
+        lines = [head, f" * {location}. */"]
+    lines.append("#include <kf/lib/address.h>")
     if claims:
         lines += ["", *claims]
     lines += ["", f'#include "{_relative(row.target, posixpath.dirname(row.wrapper))}"']

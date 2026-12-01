@@ -76,19 +76,56 @@
   falsification, when an independently evidenced source fact moved code toward
   retail. The final kept source must be humane and must not regress a banked
   function.
-- A unit source claims each function with `ADDRESS(0xVA, body_size)` (see
-  `include/kf/lib/address.h`), spells labelled functions and data by their curated
-  identities, lists claims in ascending address order, and owns the whole
-  contiguous run between its first and last claim. Combine functions into
-  such modules as gaps are filled; module names stay WIP because contiguity
-  alone does not prove the original file boundary.
+- Code lives by program and subsystem in ordinary `.c` fragments:
+  `src/boot/` (PSX), `src/frontend/title/` (OPEN), `src/frontend/ending/`
+  (END), `src/game/<subsystem>/` (GAME) and `src/maps/{common,NNN_<area>}/`
+  (the FDAT modules). Headers mirror it under
+  `include/{game,maps,frontend}/`, with `include/kf/` for what every program
+  shares. Each `config/units.toml` unit (one retail object) is
+  `src/units/<image key>/<unit suffix>.c`: a wrapper with the object's head
+  comment, headers, range claims, any data or macro several fragments need
+  first, and the `#include`s of its fragments in link order
+  (`src/units/README.md`).
+- A function is claimed where its body is: `ADDRESS(0xVA, body_size)` (see
+  `include/kf/lib/address.h`) above its definition in the fragment, spelling
+  labelled functions and data by their curated identities. Claims ascend
+  through the unit's include order, and a unit owns the whole contiguous run
+  between its first and last claim. A new function goes into the fragment
+  that holds its address neighbours, at its address position. Module
+  boundaries stay WIP because contiguity alone does not prove the original
+  file boundary; the wrapper comment cites the evidence that makes the
+  object one translation unit.
+- Range claims (`RODATA()`, `SDATA()`) cover a whole object and live only in
+  its wrapper. A fragment one unit includes may define data under plain
+  `DATA()`; a fragment the units of several images include is shared
+  verbatim and owns data only through image-qualified `DATA_AT()`
+  (functions: one `ADDRESS_AT()` per image, or plain claims bound by name,
+  as the FDAT units compile `src/maps/common/`).
+- Name a fragment for what it holds, by behaviour (`game/cd/cd_stream.c`,
+  `game/menu/shop.c`), never by address; an area module's code is
+  `maps/NNN_<area>/map.c`. Repo-relative paths stay within ASPSX 2.21's
+  94-character file-name limit (`docs/toolchain.md`).
+- A file is a unit source or a fragment, never both; every `src/**/*.c` is
+  listed or included (no orphans); a unit includes a fragment once, and an
+  image compiles a fragment in at most one unit. `kf configure` enforces all
+  three, plus the wrapper path and the file-name limit.
+- Keep a fragment's header list to what it uses: `kf layout trim-includes`
+  drops unused lines that add no token (`--effective`, which also drops
+  token-bearing ones, is experimental). A macro lives with its only user; a
+  static stays in the fragment that defines it (a global would become
+  COMMON and move).
+- Moving code between fragments or wrappers must not change one token:
+  `kf layout snapshot --ref HEAD` before and `kf layout verify` after is the
+  fast check, then the full build and image hashes. `kf try --function NAME`
+  compiles the unit that holds NAME and compares that function alone;
+  `kf clangd` gives every fragment its unit's compile context for editors.
 - `config/units.toml` lists units in linked (ascending address) order per
   image and carries no addresses; a function's address lives only in its
   claim.
 - A unit's switch tables and string literals are its `RODATA(va, size)`
-  claim (one per unit): jump-table pointer rows and literal strings inside
-  that range are not separate identities, and the source spells the literals
-  the original used.
+  claim (one per unit, in the wrapper): jump-table pointer rows and literal
+  strings inside that range are not separate identities, and the source
+  spells the literals the original used.
 - A global lives in the module that owns it, defined under
   `DATA(0xVA, size)` with its curated identity name; every other unit declares
   it `extern`. Load-image data is explicitly initialized in source, and data

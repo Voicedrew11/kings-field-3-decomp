@@ -40,9 +40,11 @@ tools and supply no bytes or layout to the executable build.
 ## Unit manifest and ADDRESS() claims
 
 `config/units.toml` is the only source-enrolment mechanism. A unit has a stable
-ID, one of the four canonical executable names, a repo-relative source, and a
-named complete profile. It carries no address: every function a source
-reconstructs claims its retail address in the source itself,
+ID, one of the 32 images of `config/images.toml`, a repo-relative source
+(`src/units/<image key>/<unit suffix>.c`, see
+[Wrappers and fragments](#wrappers-and-fragments)), and a named complete
+profile. It carries no address: every function a source reconstructs claims
+its retail address in the source itself,
 
 ```c
 #include <kf/lib/address.h>
@@ -63,9 +65,10 @@ binding rules are structural, in the spirit of Gruntz's `RVA()`:
 - a unit explicitly marked `scope = "vendored"` may claim only provider-owned
   functions. It remains in objdiff as a strict source-verification unit, but
   every function must stay exactly 100% and none enters progress or banking;
-- claims inside one source ascend by address, and a unit owns every admitted
-  function between its first and last claim, so a source file is a contiguous
-  run of the linked image (address-order incrementalism);
+- claims ascend by address through the unit's include order (the wrapper's
+  own lines, each fragment where the wrapper includes it), and a unit owns
+  every admitted function between its first and last claim, so a unit is a
+  contiguous run of the linked image (address-order incrementalism);
 - units are listed in ascending address order within each image, so the
   manifest itself reads as the recovered link order; and
 - an address is claimed by at most one unit.
@@ -161,20 +164,81 @@ auxiliary sizeof query. That query supplies inspection metadata only: neither
 its table nor `DATA()` expectations alter the actual native object. The reader
 never appends `.size`, `.type`, or allocation directives to game assembly.
 
+### Wrappers and fragments
+
+A unit's source is the retail object; the code is arranged for readers. Each
+unit source under `src/units/` is a wrapper: head comment, module macro and
+header list, range claims, head data several fragments use, then
+`#include "../../game/cd/cd.c"` lines for its code fragments in link order
+([src/units/README.md](../src/units/README.md)). Fragments are ordinary `.c`
+files under `src/boot`, `src/frontend`, `src/game` and `src/maps`, with their
+own `#include`s of the headers they use (each guarded or macro-only, so after
+the wrapper's list they add no tokens), and no include guard of their own. An
+area module's `src/maps/NNN_<area>/map.c` is itself a fragment that includes
+the `src/maps/common/` bodies it shares at their retail positions.
+`kf layout trim-includes` drops a fragment's header lines that Clang finds
+unused and whose removal leaves every including unit's tokens unchanged;
+`--effective` (also lines that bring declarations) is experimental. cpp
+resolves a quoted include relative to the including file, and
+`scripts/kf/model.py` follows the same quoted `.c` includes to read claims, so
+a function's claim sits above its definition in the fragment.
+
+The manifest loader enforces the shape:
+
+- a unit's source path is `src/units/<image key>/<unit suffix>.c`;
+- a file is a unit source or a fragment, never both, and every `src/**/*.c`
+  is one of them (an orphan fails `kf configure`);
+- a unit includes a fragment once, and an image compiles a fragment in at
+  most one of its units (a second copy would define it twice in one program);
+  one unit in each of several images may include it, as the 28 FDAT units
+  include `src/maps/common/`;
+- `RODATA()` and `SDATA()` describe the whole object and are refused in a
+  fragment;
+- a fragment that one unit includes may claim data with plain `DATA()`, as
+  its definitions compile once; a fragment included by units of several
+  images owns data only through image-qualified `DATA_AT()`;
+- repo-relative unit source and fragment paths stay within ASPSX 2.21's
+  94-character file-name limit ([the toolchain page](toolchain.md)).
+
+Moving code between fragments, or regrouping fragments, must leave the
+preprocessed token stream of every unit unchanged (line markers aside, which
+only reach debug records). `kf layout snapshot --ref HEAD` stores each unit's
+normalized tokens under `build/layout/snapshot` and `kf layout verify`
+reports the first differing token per unit and where it now comes from; it is
+the fast check before the full build and the image hashes. `kf try --function
+NAME` finds the unit and fragment that hold NAME (`build/gen/bindings.tsv`)
+and compares that function alone; `kf hypotheses` edits disposable copies of
+the fragment that holds the function. `kf clangd` writes one
+`compile_commands.json` entry per unit source and per fragment, the fragment's
+with its unit's flags and an `-include` of the wrapper text that precedes it
+(`build/clangd/prefix/`), so an editor sees the context the compiler sees.
+
+The Clang audits (`kf bools`, `kf casts`, `kf literals`, `kf parameters`,
+`kf check-types`) and `kf clean` read every fragment through the unit that
+includes it, so their counts do not depend on the layout, with one exception:
+Clang reports an unused file-scope static (`-Wunused-variable`,
+`-Wunused-const-variable`) only in the main file, so the C++20 count of the
+warning audit (`scripts/kf/warnings.py`) drops when such a static moves from a
+unit source into a fragment. The layout dropped 36 that way without changing a
+token: four OPEN.EXE `card` statics, four GAME.EXE memory card words and the
+28 FDAT modules' `fdat_header` tables.
+
 ## Incremental graph
 
 `kf configure` writes `build/build.ninja`. Each image has `base-IMAGE`,
 `target-IMAGE`, `compare-IMAGE`, `verify-IMAGE`, and `all-IMAGE` aliases.
 Compilation and delinking keep separate image outputs. Comparison synchronizes
-all four images into `build/objdiff/objdiff.json` and one native `report.json`;
-`--image` scopes verification and status to the selected image. Objdiff groups
-units under `psx/`, `game/`, and `open/`, while inventories, relocations, and
-progress identities remain keyed by image.
+every image into `build/objdiff/objdiff.json` and one native `report.json`;
+`--image` scopes verification and status to the selected image. Objdiff names
+each unit `<image key>/<unit suffix>` (`game/display`), the same path as its
+source under `src/units/`, while inventories, relocations, and progress
+identities remain keyed by image.
 
 The graph tracks retail executables, curated TSVs, source files, transitive
-repo-local headers, manifest profiles, analysis scripts, and a generated
-toolchain identity. The delink edge also depends on the manifest and unit
-sources because module target objects are carved from their claims. Target objects, reconstruction objects, TSVs, projects,
+repo-local headers and fragments, manifest profiles, analysis scripts, and a
+generated toolchain identity. The delink edge also depends on the manifest,
+the unit sources and the fragments they include, because module target
+objects are carved from their claims. Target objects, reconstruction objects, TSVs, projects,
 and empty reports are written only when content changes. Removing a unit
 prunes its orphan base object at configure time.
 
@@ -195,11 +259,11 @@ objdiff. This keeps an absent reconstruction distinct from a
 real 0% comparison and prevents zero-total dummy objects from reporting 100%.
 
 The committed `config/match_baseline.tsv` is keyed by `(image, va)`. Its input
-fingerprint includes source, transitive local headers, the complete profile,
-and toolchain identity. An unchanged fingerprint below its best score is a
-regression. A changed fingerprint is reported separately; `--strict` also
-gates it against the historical best. A banked identity that disappears from
-the report is a loss.
+fingerprint includes the unit source, every repo-local file it includes
+(fragments and headers), the complete profile, and toolchain identity. An
+unchanged fingerprint below its best score is a regression. A changed
+fingerprint is reported separately; `--strict` also gates it against the
+historical best. A banked identity that disappears from the report is a loss.
 
 Each compiled base object records that fingerprint beside it
 (`<object>.inputs`). When a unit's current fingerprint differs, or the report
@@ -235,19 +299,18 @@ written atomically and only when it changes. README generation never changes
 
 ## Shared sources across images
 
-In SLPS-00017, `GAME.EXE` and `OPEN.EXE` linked the same allocator, display,
-and TMD code; the same mechanism serves code shared by SLPS-00069's overlays.
-A source is written once with the claims of its primary image; another
-image reuses it with a unit that binds by name:
+A body that several images compile is written once, as one fragment. Here
+that is the FDAT modules: a body several modules repeat is one fragment in
+`src/maps/common/`, which each of those modules' `src/maps/NNN_<area>/map.c`
+includes at its retail position, and every FDAT unit binds by name:
 
 ```toml
 [[unit]]
-unit = "open.memory"
-image = "OPEN.EXE"
-source = "src/lib/memory.c"
-profile = "gcc260-o2-g8"
+unit = "fdat_002.main"
+image = "FDAT_002.BIN"
+source = "src/units/fdat_002/main.c"
+profile = "gcc260-o2-g0"
 bind = "name"
-defines = ["KF_OPEN"]
 ```
 
 - `bind = "name"` resolves every `ADDRESS()` and `DATA()` claim through the
@@ -255,17 +318,18 @@ defines = ["KF_OPEN"]
   the definition name, so addresses stay image-qualified. The claimed size
   must still equal that image's body size; a size mismatch means the images
   do not share the body and the difference has to be expressed in source.
-  `RODATA()` ranges are image-specific and cannot be name-bound in a source
-  that several units list.
-- A source only one unit lists may still bind by name and claim its image's
-  `RODATA()`/`SDATA()` ranges: the ranges belong to that image, while the
-  functions of the `.inc` fragments it includes resolve through the image's
-  identities. The FDAT modules use this (one `src/maps/NNN_<area>/map.c` per
-  module, `bind = "name"`): a body several modules repeat is one fragment in
-  `src/maps/common/`, its claim spelled with the address of the first module
-  that has it, and its function carries that one shared identity name
-  (for example `area_interact_item_containers`) in every module's
-  `function_identities.tsv` rows.
+  A shared fragment spells its claim with the address of the first module
+  that has it, and its function carries that one identity name in every
+  module's `function_identities.tsv` rows (`area_interact_item_containers`,
+  handler slot 0 of 17 modules, claimed at `FDAT_002.BIN`'s address).
+- `RODATA()`/`SDATA()` ranges are image-specific: each unit claims its own
+  image's ranges in its wrapper, which only that unit compiles, while the
+  functions of the fragments it includes resolve through the image's
+  identities.
+- Without name binding, a shared fragment carries one
+  `ADDRESS_AT("IMAGE", va, size)` per image above each definition and owns
+  data only through `DATA_AT()` (`include/kf/lib/address.h`); no source here
+  needs that today.
 - `defines` adds `-DNAME` (or `-DNAME=value`) to the preprocessor run for
   that unit only. Use it for constants that provably differ between the
   images (in SLPS-00017 the mode-1 arena limit was `0xfefff` in `GAME.EXE`
