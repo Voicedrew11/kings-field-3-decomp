@@ -11,12 +11,12 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/data.h>
-#include <game/funcs.h>
-#include <game/player.h>
-#include <game/actor.h>
-#include <game/collision.h>
-#include <game/map_object.h>
+#include <game/core/data.h>
+#include <game/core/funcs.h>
+#include <game/player/player.h>
+#include <game/actor/actor.h>
+#include <game/collision/collision.h>
+#include <game/map_object/map_object.h>
 
 /*
  * Runs the collision shape records of the map cell layer in collision_layer for a

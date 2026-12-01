@@ -10,7 +10,7 @@
 #include <psyq/sdk.h>
 #include <psyq/audio.h>
 #include <psyq/press.h>
-#include "../../open/open.h"
+#include <frontend/title/open.h>
 
 /* Polling bound of the stream waits. */
 #define WAIT_TIME 0x800000

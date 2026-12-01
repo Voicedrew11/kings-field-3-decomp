@@ -1,5 +1,5 @@
-#ifndef GAME_IMAGE_H
-#define GAME_IMAGE_H
+#ifndef GAME_CD_STREAM_H
+#define GAME_CD_STREAM_H
 
 /*
  * GAME.EXE VRAM image streaming (src/game/cd/cd_stream.c, WIP names): an archive

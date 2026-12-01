@@ -9,22 +9,22 @@
 #include <sys/types.h>
 #include <stdarg.h>
 #include <psyq/sdk.h>
-#include <game/data.h>
-#include <game/sound.h>
-#include <game/cd.h>
-#include <game/memory.h>
-#include <game/collision.h>
-#include <game/render.h>
-#include <game/map_cell_pattern.h>
-#include <game/map_object.h>
+#include <game/core/data.h>
+#include <game/sound/sound.h>
+#include <game/cd/cd.h>
+#include <game/core/memory.h>
+#include <game/collision/collision.h>
+#include <game/gfx/render.h>
+#include <game/map/map_cell_pattern.h>
+#include <game/map_object/map_object.h>
 #include <kf/lib/null.h>
 #include <RAND.H>
-#include <game/math.h>
-#include <game/image.h>
-#include <game/player.h>
-#include <game/actor.h>
-#include <game/effect.h>
-#include <game/scene.h>
+#include <game/math/math.h>
+#include <game/cd/cd_stream.h>
+#include <game/player/player.h>
+#include <game/actor/actor.h>
+#include <game/effect/effect.h>
+#include <game/map/scene.h>
 
 /* Frame-time reference yaws of the door kinds 0x1b, 0 and 1 while they swing (map_object_update_actions). */
 DATA(0x8009c3d4, 0x2, ".sbss")

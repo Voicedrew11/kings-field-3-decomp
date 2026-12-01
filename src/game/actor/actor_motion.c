@@ -10,13 +10,13 @@
 #include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
-#include <game/math.h>
-#include <game/data.h>
-#include <game/render.h>
-#include <game/actor.h>
-#include <game/sound.h>
-#include <game/map_object.h>
-#include <game/effect.h>
+#include <game/math/math.h>
+#include <game/core/data.h>
+#include <game/gfx/render.h>
+#include <game/actor/actor.h>
+#include <game/sound/sound.h>
+#include <game/map_object/map_object.h>
+#include <game/effect/effect.h>
 
 /* Makes obj the current record (0 clears the pointers). */
 ADDRESS(0x8004da2c, 0xdc)

@@ -13,7 +13,7 @@
  * names and resource_advance_transition's jump table.
  * Part of GAME.EXE object game.resource_startup (src/units/game/resource_startup.c).
  */
-/* The area step is volatile only here (see game/data.h). */
+/* The area step is volatile only here (see game/core/data.h). */
 #define GAME_SCENE_MODULE
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -21,20 +21,20 @@
 #include <psyq/sdk.h>
 #include <psyq/cd.h>
 #include <psyq/kernel.h>
-#include <game/sound.h>
-#include <game/cd.h>
-#include <game/memory.h>
-#include <game/image.h>
-#include <game/scene.h>
-#include <game/render.h>
-#include <game/data.h>
-#include <game/misc.h>
-#include <game/funcs.h>
-#include <game/player.h>
-#include <game/menu.h>
-#include <game/actor.h>
-#include <game/collision.h>
-#include <game/map_object.h>
+#include <game/sound/sound.h>
+#include <game/cd/cd.h>
+#include <game/core/memory.h>
+#include <game/cd/cd_stream.h>
+#include <game/map/scene.h>
+#include <game/gfx/render.h>
+#include <game/core/data.h>
+#include <game/core/misc.h>
+#include <game/core/funcs.h>
+#include <game/player/player.h>
+#include <game/menu/menu.h>
+#include <game/actor/actor.h>
+#include <game/collision/collision.h>
+#include <game/map_object/map_object.h>
 
 /* archive file numbers (cd_archive_open table slots) */
 #define FILE_FDAT 4

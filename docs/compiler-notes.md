@@ -760,7 +760,7 @@ jump2's `find_cross_jump` (`jump.c`) merges identical tails:
   with an `int` prototype, or a prototyped `u16` whose callers pass a word
   (`0x80033f38`). Where one image narrows and another does not, the images saw
   different declarations: `FDAT_MODULE` gives FDAT units an unprototyped view
-  (`include/game/actor.h`), and a function called with five and six
+  (`include/game/actor/actor.h`), and a function called with five and six
   arguments in one unit had no prototype (`0x80053c84`).
 - **Return types.** The callee's declared return type changes which register
   an `and` with its result lands in (`u16` against `s32`); an `s16` local for
@@ -793,9 +793,9 @@ jump2's `find_cross_jump` (`jump.c`) merges identical tails:
 The tree uses `volatile` in three places, each because retail shows it:
 
 - the CD state's VSync counter `frame_gate` (`CD_VSYNC_SHARED` in
-  `include/game/cd.h`), set by the VSync callback and polled by the frame gate
+  `include/game/cd/cd.h`), set by the VSync callback and polled by the frame gate
   `0x80019614`;
-- `ResourceState.step` (`SCENE_STEP_SHARED` in `include/game/data.h`), set by
+- `ResourceState.step` (`SCENE_STEP_SHARED` in `include/game/core/data.h`), set by
   the CD callbacks and volatile only in the scene, render and floor-select
   modules;
 - the local wait counter `volatile u_long cnt` of the movie sample's decode

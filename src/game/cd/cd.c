@@ -10,14 +10,14 @@
 #include <psyq/sdk.h>
 #include <psyq/cd.h>
 #include <psyq/kernel.h>
-#include <game/cd.h>
-#include <game/image.h>
+#include <game/cd/cd.h>
+#include <game/cd/cd_stream.h>
 #include <MALLOC.H>
-#include <game/memory.h>
+#include <game/core/memory.h>
 #include <psyq/libc.h>
-#include <game/sound.h>
-#include <game/data.h>
-#include <game/funcs.h>
+#include <game/sound/sound.h>
+#include <game/core/data.h>
+#include <game/core/funcs.h>
 
 /* Checksum seed; the last word of a checked read holds the sum of the rest. */
 #define CD_CHECKSUM_SEED 0x12345678

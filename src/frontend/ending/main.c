@@ -11,7 +11,7 @@
 #include <psyq/audio.h>
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
-#include "../../end/end.h"
+#include <frontend/ending/end.h>
 
 /*
  * PSX.EXE's next-program byte and the mailbox byte at 0x800102f8 that

@@ -9,14 +9,14 @@
 #include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
-#include <game/math.h>
-#include <game/sound.h>
-#include <game/cd.h>
-#include <game/collision.h>
-#include <game/data.h>
-#include <game/render.h>
-#include <game/actor.h>
-#include <game/effect.h>
+#include <game/math/math.h>
+#include <game/sound/sound.h>
+#include <game/cd/cd.h>
+#include <game/collision/collision.h>
+#include <game/core/data.h>
+#include <game/gfx/render.h>
+#include <game/actor/actor.h>
+#include <game/effect/effect.h>
 
 /* Plays sound effect se at the record. */
 ADDRESS(0x800532d4, 0x3c)

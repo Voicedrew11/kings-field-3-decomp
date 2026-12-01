@@ -12,9 +12,9 @@
 #include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
-#include <game/data.h>
-#include <game/render.h>
-#include <fdat/fdat.h>
+#include <game/core/data.h>
+#include <game/gfx/render.h>
+#include <maps/fdat.h>
 
 void area_handler_noop(void);
 void area_update_light_flicker_and_actor_swap(void);

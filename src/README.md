@@ -18,7 +18,8 @@ includes them in order (`units/game/display.c` includes fifteen, from `game/mode
 `game/ui/transition_image.c`); the other objects include one file each, and an area module's `map.c` includes the
 `maps/common/` bodies it shares at their retail positions. Every unit has its wrapper.
 
-Not moved yet: the OPEN and END headers `open/open.h` and `end/end.h` (with the headers under `include/`, next).
+The declarations live under [`include/`](../include/README.md), folded the same way (`include/game/cd/` declares
+`game/cd/`, `include/frontend/title/open.h` OPEN.EXE's shared types).
 
 A `.c` file is a unit source or a fragment one unit source includes, never both, and every `.c` file here is one of
 them (`kf configure` checks it). See [the build system](../docs/build-system.md).

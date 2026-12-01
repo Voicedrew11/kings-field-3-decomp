@@ -4,7 +4,7 @@ GAME.EXE keeps the code that only one area needs out of the resident program. Ea
 areas has a small code module, `FDAT_nnn.BIN`, an entry of the archive `COM\FDAT.T`
 (`config/images.toml`). When the player enters an area, GAME.EXE reads the area's module whole
 into the FDAT window at `0x801e8308` and calls the area's handlers through the table at the
-module's first byte (`FdatHeader`, `include/fdat/fdat.h`; `asset_status.handlers` points at its
+module's first byte (`FdatHeader`, `include/maps/fdat.h`; `asset_status.handlers` points at its
 `+4`). A module calls GAME.EXE's functions and reads its data in place.
 
 Every module is one retail object (`config/units.toml`, unit `fdat_nnn.main`, `bind = "name"`).

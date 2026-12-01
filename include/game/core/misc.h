@@ -2,15 +2,15 @@
 #define GAME_MISC_H
 
 /*
- * GAME.EXE functions after the Effect records: src/game/sound/audio_sound_wrappers.c,
- * event_pose_interpolate.c, card_payload.c, conversation_record.c and movie.c
- * (WIP names).
+ * GAME.EXE functions after the Effect records (WIP names): src/game/sound/audio_sound_wrappers.c,
+ * the event fragments src/game/event/event_pose.c, event_stream.c, event_scene.c and
+ * event_state.c, src/game/ui/conversation_record.c, src/game/gfx/movie.c and movie_play.c.
  */
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/cd.h>
-#include <game/data.h>
+#include <game/core/data.h>
 
 void audio_play_sound_16(void);
 void audio_play_sound_at_volume_100(s32 se);

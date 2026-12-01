@@ -8,8 +8,8 @@
  * object or a run of several is not yet known for every block, and only the
  * fields the matched code touches are named.
  * The block at 0x80199154 is GraphicsRuntime and the placed models at
- * 0x80182968 are MapPlacedEntry, both in game/render.h; the word at 0x801c12f0 is
- * CdState.unkc (game/cd.h).
+ * 0x80182968 are MapPlacedEntry, both in game/gfx/render.h; the word at 0x801c12f0 is
+ * CdState.unkc (game/cd/cd.h).
  */
 #include <kf/lib/types.h>
 #include <sys/types.h>
@@ -238,7 +238,8 @@ typedef struct EventState {
     u8 stream_actor_definition_id; /* +0xaa: Actor.definition_id of the record whose script
                     * event_target_stream_resolve_cursor entered */
     u8 unkab[0x59];
-    u8 arena[0x5000]; /* +0x104: block arena (game/memory.h), cleared by event_state_initialize */
+    u8 arena[0x5000]; /* +0x104: block arena (game/core/memory.h), cleared by
+                       * event_state_initialize */
     u16 saved_offsets[32]; /* +0x5104: arena offsets of 32 pointers, 0xffff for NULL
                             * (event_saved_offsets_encode) */
 } EventState;
@@ -357,7 +358,7 @@ typedef struct MovieState {
 /*
  * Object records translate_active_world_positions moves when the area origin shifts (WIP: named
  * by size; 0xff/0xffff in the first field marks a free record). The 24-byte
- * records it also moves are the placed models (MapPlacedEntry, game/render.h).
+ * records it also moves are the placed models (MapPlacedEntry, game/gfx/render.h).
  */
 /* MapObject +0x3a as the FDAT module handlers read it (WIP). */
 typedef union MapObjectHalfword {
@@ -895,7 +896,7 @@ typedef struct FdatHandlers {
  * player frame (player_update_frame reloads it for each of five compares) see the
  * step the CD callbacks set as volatile: the menu module's accesses to the
  * same object show none of that (a volatile member changes how GCC 2.6
- * reaches every member of the aggregate; see game/cd.h).
+ * reaches every member of the aggregate; see game/cd/cd.h).
  */
 #if defined(GAME_SCENE_MODULE) || defined(GAME_RENDER_MODULE) || defined(GAME_FLOOR_SELECT_MODULE)
 #define SCENE_STEP_SHARED volatile

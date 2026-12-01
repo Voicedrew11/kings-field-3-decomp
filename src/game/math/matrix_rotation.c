@@ -8,7 +8,7 @@
 #include <sys/types.h>
 #include <LIBGTE.H>
 #include <psyq/libc.h>
-#include <game/math.h>
+#include <game/math/math.h>
 
 ADDRESS(0x80015f18, 0xc4)
 s16 angle_approach(s16 angle, s16 target, s16 step)

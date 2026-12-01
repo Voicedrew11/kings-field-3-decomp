@@ -10,8 +10,8 @@
 #include <kf/lib/types.h>
 #include <sys/types.h>
 #include <psyq/sdk.h>
-#include <game/data.h>
-#include <game/map_cell_pattern.h>
+#include <game/core/data.h>
+#include <game/map/map_cell_pattern.h>
 
 /*
  * Applies the patch records at rec (variant index) to the cells around
