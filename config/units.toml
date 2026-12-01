@@ -216,9 +216,9 @@ image = "GAME.EXE"
 source = "src/units/game/movie_play.c"
 profile = "gcc260r-o2-g8"
 
-# FDAT.T area modules: one source per module, -G0 (no module uses $gp; the
-# modules reach GAME.EXE's small data with lui/low pairs). A module source
-# includes the shared fragments under src/fdat/shared/, so its unit binds
+# FDAT.T area modules: one wrapper per module, -G0 (no module uses $gp; the
+# modules reach GAME.EXE's small data with lui/low pairs). A module's map.c
+# includes the shared fragments under src/maps/common/, so its unit binds
 # its claims by name.
 [[unit]]
 unit = "fdat_050.main"
