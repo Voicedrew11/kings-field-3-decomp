@@ -8,7 +8,6 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <game/sound/sound.h>
 #include <game/actor/actor.h>

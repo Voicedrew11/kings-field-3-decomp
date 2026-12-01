@@ -9,8 +9,6 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
-#include <psyq/sdk.h>
 #include <game/core/data.h>
 #include <game/core/funcs.h>
 #include <game/player/player.h>

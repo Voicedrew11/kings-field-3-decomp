@@ -7,7 +7,6 @@
 #include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
 #include <game/math/math.h>
@@ -15,7 +14,6 @@
 #include <game/gfx/render.h>
 #include <game/actor/actor.h>
 #include <game/sound/sound.h>
-#include <game/map_object/map_object.h>
 #include <game/effect/effect.h>
 
 /* Makes obj the current record (0 clears the pointers). */
