@@ -188,7 +188,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.event_pose_interpolate"
 image = "GAME.EXE"
-source = "src/game/event_pose_interpolate.c"
+source = "src/units/game/event_pose_interpolate.c"
 profile = "gcc260r-o2-g8"
 
 # The save serialisers reach the menu's .sdata cursors through lui/low pairs.
