@@ -93,7 +93,7 @@ void player_apply_equipment_hp_tick(struct EquipmentRecord *r);
 void player_apply_equipment_mp_tick(struct EquipmentRecord *r);
 void player_update_status_visuals(void);
 
-/* Callees outside the module (no definition reconstructed yet). */
+/* Callees in the event code (game/event/event_scene.c, game/event/event_interact.c). */
 void event_scene_command_dispatch(VECTOR *pos, SVECTOR *angle, s32 id);
 void event_world_dispatch_interaction(VECTOR *pos, SVECTOR *angle);
 
