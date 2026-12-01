@@ -53,7 +53,7 @@ class FindFunctionTests(unittest.TestCase):
                 trial.find_function(name, bindings=self.bindings)
 
     def test_missing_bindings_asks_for_a_build(self) -> None:
-        with self.assertRaisesRegex(ValueError, "run `kf build`"):
+        with self.assertRaisesRegex(ValueError, "run `kf analyze`"):
             trial.find_function("movie_play", bindings=self.bindings.with_name("none.tsv"))
 
 

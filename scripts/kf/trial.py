@@ -90,7 +90,7 @@ def find_function(name: str, image: str | None = None,
     shared fragment (src/fdat/shared/*.inc) defines NAME in several.
     """
     if not bindings.is_file():
-        raise ValueError(f"{bindings}: missing; run `kf build` first")
+        raise ValueError(f"{bindings}: missing; run `kf analyze` first (delink writes it)")
     _fields, rows = read_tsv(bindings)
     wanted = IMAGE_NAMES.get(image, image) if image else None
     found = [row for row in rows if row["kind"] == "function" and row["name"] == name
@@ -128,7 +128,7 @@ def compare(unit_name: str | None, source: Path | None, context: int,
         selected = tuple(item for item in unit.functions if item.symbol == function)
         if not selected:
             raise ValueError(f"{function!r} is not claimed by {unit_name} "
-                             "(build/gen/bindings.tsv is stale; run `kf build`)")
+                             "(build/gen/bindings.tsv is stale; run `kf analyze`)")
     profile = manifest.profiles[unit.profile]
     target = BUILD / "delink" / unit.image_key / "modules" / unit.object_name
     if not target.is_file():
