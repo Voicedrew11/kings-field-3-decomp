@@ -67,18 +67,7 @@ def manifest() -> Manifest:
     ))
 
 
-def _layout_ready() -> bool:
-    """The token check needs `kf layout`'s preprocessing (scripts/kf/layout.py)."""
-    try:
-        from scripts.kf import layout
-    except ImportError:
-        return False
-    return all(hasattr(layout, name)
-               for name in ("read_units", "preprocess", "normalize", "token_digest"))
-
-
 @unittest.skipIf(shutil.which("cpppsx-260") is None, "needs the nix develop toolchain")
-@unittest.skipUnless(_layout_ready(), "needs kf layout (scripts/kf/layout.py)")
 class TrimIncludesTests(unittest.TestCase):
     def setUp(self) -> None:
         self._directory = tempfile.TemporaryDirectory(prefix="kf-trim-test-")

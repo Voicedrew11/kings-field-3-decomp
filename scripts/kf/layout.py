@@ -24,8 +24,11 @@ Shadow Tower's reorganisation):
     TSV evidence columns to the file that now holds the cited code, and
     respell the moved headers (``HEADER_FOLDERS``) everywhere, ``#include``
     lines included.
-``trim-includes``
-    Not implemented yet (stage 6); see `trim_includes`.
+``trim-includes [--check] [--effective]``
+    Drop the header include lines a fragment does not use, by a Clang pass
+    over each unit (`scripts.kf.trim_includes`). By default only lines an
+    include guard already skips in every including unit go, so ``verify``
+    still holds.
 
 The KF3-specific facts (image directories, header homes, retired file names)
 are the tables in the rewrite-paths section; the code reads only those tables.
@@ -1439,19 +1442,14 @@ def rewrite_paths(map_path: Path, root: Path = REPO, *, check: bool = False) -> 
 # --------------------------------------------------------------------------
 
 
-def trim_includes(*_args, **_kwargs) -> int:
-    """TODO (plan stage 6): drop headers a split fragment does not use.
+def trim_includes(root: Path = REPO, *, units: list[str] | None = None,
+                  fragments: list[str] | None = None, effective: bool = False,
+                  check: bool = False, jobs: int = os.cpu_count() or 1) -> int:
+    """Drop the header includes a fragment does not use (`scripts.kf.trim_includes`)."""
+    from scripts.kf.trim_includes import run
 
-    Not implemented. The token check cannot decide this (a guarded header
-    already included by the wrapper expands to nothing either way), so it
-    needs a clang pass over each fragment in its unit context (the clangd
-    prefix from `kf clangd`), keeping a header when any declaration or macro
-    it provides is referenced. Until then fragments keep the wrapper's full
-    header list, which is token-neutral.
-    """
-    print("kf layout trim-includes: not implemented yet (plan stage 6); fragments keep the "
-          "wrapper's full header list", file=sys.stderr)
-    return 2
+    return run(repo=root, units=units, fragments=fragments, effective=effective, check=check,
+               jobs=jobs)
 
 
 # --------------------------------------------------------------------------
@@ -1485,7 +1483,15 @@ def parser() -> argparse.ArgumentParser:
     rew = subs.add_parser("rewrite-paths", help="rewrite citations of moved sources and headers")
     rew.add_argument("map", type=Path)
     rew.add_argument("--check", action="store_true", help="report only; exit 1 if anything is stale")
-    subs.add_parser("trim-includes", help="(not implemented) drop unused fragment headers")
+    trim = subs.add_parser("trim-includes", help="drop the headers a fragment does not use")
+    trim.add_argument("--unit", action="append", dest="units", help="only this unit (repeatable)")
+    trim.add_argument("--fragment", action="append", dest="fragments",
+                      help="only this fragment, checkout-relative (repeatable)")
+    trim.add_argument("--effective", action="store_true",
+                      help="also drop unused lines that bring tokens (experimental: "
+                      "needs the build gate)")
+    trim.add_argument("--check", action="store_true", help="report only; exit 1 if any would go")
+    trim.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     return root
 
 
@@ -1502,7 +1508,8 @@ def main(argv: list[str] | None = None) -> int:
                          dry_run=args.dry_run)
         if args.command == "rewrite-paths":
             return rewrite_paths(args.map.resolve(), REPO, check=args.check)
-        return trim_includes()
+        return trim_includes(REPO, units=args.units, fragments=args.fragments,
+                             effective=args.effective, check=args.check, jobs=args.jobs)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"kf layout {args.command}: {error}", file=sys.stderr)
         return 1
