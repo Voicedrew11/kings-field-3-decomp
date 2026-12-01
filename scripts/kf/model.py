@@ -13,10 +13,12 @@ audit. The claims are the only place a source file names a retail address;
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from scripts.kf.fragments import fragment_include, fragment_includes
 from scripts.kf.paths import REPO
 from scripts.kf.retail import read_tsv, write_tsv
 
@@ -86,22 +88,70 @@ SDATA_RE = re.compile(
 )
 
 
-SHARED_INCLUDE_RE = re.compile(r'^\s*#\s*include\s+"([^"\n]+\.inc)"\s*$')
+@dataclass(frozen=True)
+class IncludeEdge:
+    """One implementation include: INCLUDER's LINE pulls in the fragment TARGET."""
+
+    includer: Path
+    line: int
+    target: Path
 
 
-def source_lines(source: Path, parents: tuple[Path, ...] = ()):
+def resolve_fragment(includer: Path, name: str, include_dirs: tuple[Path, ...] = ()) -> Path:
+    """Locate a quoted implementation include the way cpp does.
+
+    The including file's directory comes first, then the `-I` directories in
+    order (a disposable copy of a unit compiled elsewhere names its real
+    directory there). A missing fragment resolves beside its includer, so
+    reading it reports that path.
+    """
+    for directory in (includer.parent, *include_dirs):
+        candidate = Path(os.path.normpath(Path(directory) / name))
+        if candidate.is_file():
+            return candidate
+    return Path(os.path.normpath(includer.parent / name))
+
+
+def include_edges(source: Path, include_dirs: tuple[Path, ...] = (),
+                  parents: tuple[Path, ...] = ()):
+    """Yield every implementation include reached from SOURCE, in text order."""
+    if source.resolve() in parents:
+        raise ValueError(f'{source}: cyclic implementation include')
+    parents = (*parents, source.resolve())
+    # A quoted include of C implementation text (fragments.fragment_include):
+    # its lines belong to the including unit. Headers are not followed.
+    for line, name in fragment_includes(source.read_text(encoding='utf-8')):
+        target = resolve_fragment(source, name, include_dirs)
+        yield IncludeEdge(source, line, target)
+        yield from include_edges(target, include_dirs, parents)
+
+
+def implementation_includes(source: Path,
+                            include_dirs: tuple[Path, ...] = ()) -> tuple[Path, ...]:
+    """The fragments SOURCE includes, transitively, in first-include order."""
+    seen: dict[Path, None] = {}
+    for edge in include_edges(source, include_dirs):
+        seen.setdefault(edge.target, None)
+    return tuple(seen)
+
+
+def source_lines(source: Path, parents: tuple[Path, ...] = (), *,
+                 include_dirs: tuple[Path, ...] = ()):
     """Read literal C implementation includes in order, retaining claim locations.
 
-    Headers and preprocessor conditions are not interpreted. Shared fragments
-    carry ADDRESS_AT claims for every image, just like standalone shared C.
+    Headers and preprocessor conditions are not interpreted. A fragment is a
+    `.c` (or older `.inc`) file reached by a quoted include; its lines take the
+    include's place, as cpp pastes them. Shared fragments carry ADDRESS_AT
+    claims for every image, just like standalone shared C.
     """
     if source.resolve() in parents:
         raise ValueError(f'{source}: cyclic implementation include')
     parents = (*parents, source.resolve())
     for line, text in enumerate(source.read_text(encoding='utf-8').splitlines(), 1):
-        match = SHARED_INCLUDE_RE.fullmatch(text)
-        if match:
-            yield from source_lines(source.parent / match[1], parents)
+        name = fragment_include(text)
+        if name is not None:
+            yield from source_lines(resolve_fragment(source, name, include_dirs), parents,
+                                    include_dirs=include_dirs)
         else:
             yield text, source, line
 
@@ -178,7 +228,12 @@ def _function_name(definition: str) -> str | None:
     return candidates[-1] if candidates else None
 
 
-def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]:
+def scan_source(
+    source: Path,
+    *,
+    include_dirs: tuple[Path, ...] = (),
+    shared_fragments: frozenset[Path] = frozenset(),
+) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]:
     """Return function and data claims in file order.
 
     Function claims may stack (one ADDRESS_AT() per image before a shared
@@ -187,8 +242,16 @@ def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]
     plain ADDRESS() claim carries ``image=None`` and binds to its unit's image.
     DATA_AT() provides the corresponding per-image address for one shared
     global definition.
+
+    A fragment that one unit includes (private) may claim data with plain
+    DATA(), like the unit source: the definition is compiled once. A fragment
+    several units include defines its state once per includer, so its data
+    claims must name their image with DATA_AT(). One source cannot tell how
+    many units include a fragment; the manifest passes the shared ones (resolved
+    paths) as SHARED_FRAGMENTS. Range claims (RODATA/SDATA) are
+    per object and stay in the unit source.
     """
-    located = list(source_lines(source))
+    located = list(source_lines(source, include_dirs=include_dirs))
     lines = [text for text, _path, _line in located]
     claims: list[Claim] = []
     data_claims: list[DataClaim] = []
@@ -197,8 +260,9 @@ def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]
     while index < total:
         text = lines[index]
         if (RODATA_RE.match(text) or SDATA_RE.match(text)) and located[index][1] != source:
-            raise ValueError(f'{located[index][1]}:{located[index][2]}: '
-                             'shared fragments must not own rodata or sdata literals')
+            raise ValueError(f'{located[index][1]}:{located[index][2]}: fragments must not '
+                             'own rodata or sdata literals; range claims stay in the unit '
+                             'source')
         plain = CLAIM_RE.match(text)
         at = ADDRESS_AT_RE.match(text)
         if at is None and (DATA_AT_RE.match(text) is not None
@@ -213,7 +277,8 @@ def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]
                                 int(line_at.group(3), 0), index + 1, line_at.group(4)))
                 elif line_plain is not None and line_plain.group(1) == "DATA":
                     if line_plain.group(4) is None:
-                        raise ValueError(f"{source}:{index + 1}: DATA requires a section string")
+                        _text, owner, owner_line = located[index]
+                        raise ValueError(f"{owner}:{owner_line}: DATA requires a section string")
                     run.append((None, int(line_plain.group(2), 16),
                                 int(line_plain.group(3), 0), index + 1, line_plain.group(4)))
                 else:
@@ -221,15 +286,16 @@ def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]
                 index += 1
             name = _data_name(_definition_after(lines, index - 1))
             if name is None:
+                _text, owner, owner_line = located[first_line - 1]
                 raise ValueError(
-                    f"{source}:{first_line}: DATA claim is not followed by a "
+                    f"{owner}:{owner_line}: DATA claim is not followed by a "
                     "global definition"
                 )
             for image, va, size, line, section in run:
                 _text, owner, owner_line = located[line - 1]
-                # A fragment's state is defined once per including unit, so
-                # its claims must name their image, as its functions' do.
-                if owner != source and image is None:
+                # A shared fragment's state is defined once per including unit,
+                # so its claims must name their image, as its functions' do.
+                if owner != source and image is None and owner.resolve() in shared_fragments:
                     raise ValueError(f'{owner}:{owner_line}: shared fragments own data only '
                                      'through image-qualified DATA_AT claims')
                 data_claims.append(DataClaim(va, size, name, owner_line, section, image,
@@ -251,7 +317,8 @@ def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]
                 index += 1
             elif line_plain is not None and line_plain.group(1) == "ADDRESS":
                 if line_plain.group(4) is not None:
-                    raise ValueError(f"{source}:{index + 1}: ADDRESS has no section argument")
+                    _text, owner, owner_line = located[index]
+                    raise ValueError(f"{owner}:{owner_line}: ADDRESS has no section argument")
                 run.append((None, int(line_plain.group(2), 16),
                             int(line_plain.group(3), 0), index + 1))
                 index += 1
@@ -260,8 +327,9 @@ def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]
         name = _function_name(_definition_after(lines, index - 1))
         if name is None:
             va = run[0][1]
+            _text, owner, owner_line = located[first_line - 1]
             raise ValueError(
-                f"{source}:{first_line}: ADDRESS({va:#x}) is not followed by a "
+                f"{owner}:{owner_line}: ADDRESS({va:#x}) is not followed by a "
                 "function definition"
             )
         for image, va, size, line in run:
@@ -271,14 +339,15 @@ def scan_source(source: Path) -> tuple[tuple[Claim, ...], tuple[DataClaim, ...]]
     return tuple(claims), tuple(data_claims)
 
 
-def scan_claims(source: Path) -> tuple[Claim, ...]:
+def scan_claims(source: Path, *, include_dirs: tuple[Path, ...] = ()) -> tuple[Claim, ...]:
     """Return the ADDRESS() claims of one source in file order."""
-    return scan_source(source)[0]
+    return scan_source(source, include_dirs=include_dirs)[0]
 
 
-def scan_data_claims(source: Path) -> tuple[DataClaim, ...]:
+def scan_data_claims(source: Path, *,
+                     include_dirs: tuple[Path, ...] = ()) -> tuple[DataClaim, ...]:
     """Return the DATA() claims of one source in file order."""
-    return scan_source(source)[1]
+    return scan_source(source, include_dirs=include_dirs)[1]
 
 
 ADDRESS_NAME_RE = re.compile(r"\b(func|DAT)_([0-9a-fA-F]{8})\b")

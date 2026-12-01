@@ -11,12 +11,14 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Iterable
 
 from scripts.kf import compile as compiler
 from scripts.kf.clangd import generate as generate_clangd
 from scripts.kf.delink import delink, image_key
 from scripts.kf.local_config import configured_retail_dir
 from scripts.kf.manifest import Manifest, Unit, load as load_manifest
+from scripts.kf.model import implementation_includes
 from scripts.kf.native_referents import MANIFEST as NATIVE_REFERENTS
 from scripts.kf.objdiff import generate_projects, generate_report
 from scripts.kf.paths import (
@@ -174,6 +176,18 @@ def _script_inputs() -> list[str]:
                   for path in (REPO / directory).rglob("*.py"))
 
 
+def _fragment_inputs(units: Iterable[Unit]) -> list[str]:
+    """Repo-relative fragments the units include, transitively: their ADDRESS()
+    and DATA() claims shape the delinked modules as much as the unit sources'."""
+    found: set[str] = set()
+    for unit in units:
+        if Path(unit.source).suffix.lower() != ".c":
+            continue
+        for fragment in implementation_includes(REPO / unit.source):
+            found.add(os.path.relpath(fragment, REPO))
+    return sorted(found)
+
+
 def _base_path(unit: Unit) -> str:
     return f"build/objdiff/{unit.image_key}/base/{unit.object_name}"
 
@@ -297,6 +311,8 @@ def emit(out: Path = NINJA, retail_dir: Path | None = None) -> tuple[int, int]:
                 *scripts,
                 str(UNITS_MANIFEST.relative_to(REPO)),
                 *[unit.source for unit in units],
+                # Claims in included fragments bind modules too.
+                *_fragment_inputs(units),
             ],
             variables={"image": image},
         )

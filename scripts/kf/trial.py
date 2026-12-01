@@ -6,6 +6,11 @@ into a scratch object, then prints, for every claimed function, whether the
 instruction stream and ordered relocations are identical to the carved retail
 run. Nothing under build/objdiff changes; `kf match` remains the recorded
 comparison.
+
+`--function NAME` finds the unit (and the fragment holding NAME) in
+build/gen/bindings.tsv and reports that function alone. An alternative
+`--source` compiles with the real unit source's directory on the include path,
+so its relative fragment includes resolve as they do in the unit.
 """
 
 from __future__ import annotations
@@ -23,6 +28,9 @@ from scripts.kf import compile as compiler
 from scripts.kf.manifest import load as load_manifest
 from scripts.kf.parser_machine import _ObjectFile, _load_object
 from scripts.kf.paths import BUILD, REPO
+from scripts.kf.retail import IMAGE_NAMES, read_tsv
+
+BINDINGS = BUILD / "gen" / "bindings.tsv"
 
 INSTRUCTION_RE = re.compile(r"^\s*([0-9a-f]+):\s+[0-9a-f]{8}\s+(.*)$")
 RELOCATION_RE = re.compile(r"^\s*([0-9a-f]+):\s+(R_MIPS\S+)\s+(.*)$")
@@ -74,8 +82,39 @@ def listing(path: Path, obj: _ObjectFile | None = None) -> dict[str, list[str]]:
     return functions
 
 
-def compare(unit_name: str, source: Path | None, context: int,
-            *, flow: bool = True) -> int:
+def find_function(name: str, image: str | None = None,
+                  bindings: Path = BINDINGS) -> dict[str, str]:
+    """The bindings.tsv row of function NAME (unit, source fragment, line).
+
+    IMAGE (a key such as `fdat_011` or an image name) picks one image when a
+    shared fragment (src/fdat/shared/*.inc) defines NAME in several.
+    """
+    if not bindings.is_file():
+        raise ValueError(f"{bindings}: missing; run `kf analyze` first (delink writes it)")
+    _fields, rows = read_tsv(bindings)
+    wanted = IMAGE_NAMES.get(image, image) if image else None
+    found = [row for row in rows if row["kind"] == "function" and row["name"] == name
+             and (wanted is None or row["image"] == wanted)]
+    if not found:
+        raise ValueError(f"{name!r} is not a claimed function"
+                         + (f" of {wanted}" if wanted else ""))
+    if len(found) > 1:
+        shown = ", ".join(f"{row['image']} ({row['unit']})" for row in found)
+        raise ValueError(f"{name!r} is claimed in several images: {shown}; pass --image")
+    return found[0]
+
+
+def compare(unit_name: str | None, source: Path | None, context: int,
+            *, flow: bool = True, function: str | None = None,
+            image: str | None = None) -> int:
+    if unit_name is None and function is None:
+        raise ValueError("kf try needs --unit or --function")
+    if function is not None:
+        row = find_function(function, image)
+        if unit_name is not None and unit_name != row["unit"]:
+            raise ValueError(f"{function!r} belongs to unit {row['unit']!r}, not {unit_name!r}")
+        unit_name = row["unit"]
+        print(f"{function}: unit {unit_name}, {row['source']}:{row['line']}")
     manifest = load_manifest()
     unit = manifest.by_name().get(unit_name)
     if unit is None:
@@ -84,11 +123,22 @@ def compare(unit_name: str, source: Path | None, context: int,
         raise ValueError(
             f"{unit_name!r} is data-only; compare its sections in the objdiff report"
         )
+    selected = unit.functions
+    if function is not None:
+        selected = tuple(item for item in unit.functions if item.symbol == function)
+        if not selected:
+            raise ValueError(f"{function!r} is not claimed by {unit_name} "
+                             "(build/gen/bindings.tsv is stale; run `kf analyze`)")
     profile = manifest.profiles[unit.profile]
     target = BUILD / "delink" / unit.image_key / "modules" / unit.object_name
     if not target.is_file():
         raise ValueError(f"{target}: module target is missing; run `kf analyze` first")
     includes = [REPO / "include", REPO / "vendor/include"]
+    if source is not None:
+        # An alternative unit source elsewhere still reaches the unit's
+        # fragments by their relative includes (cpp tries -I after the
+        # including file's own directory).
+        includes.insert(0, unit.source_path.parent)
     idx = None
     if os.environ.get("PSYQ_INCLUDE"):
         includes.append(Path(os.environ["PSYQ_INCLUDE"]))
@@ -112,25 +162,25 @@ def compare(unit_name: str, source: Path | None, context: int,
     target_object = _load_object(target)
     expected = listing(target, target_object)
     exact = 0
-    for function in unit.functions:
-        want = expected.get(function.symbol, [])
-        have = base.get(function.symbol)
+    for claimed in selected:
+        want = expected.get(claimed.symbol, [])
+        have = base.get(claimed.symbol)
         if have is None:
-            print(f"MISSING {function.symbol}: not defined by the compiled object")
+            print(f"MISSING {claimed.symbol}: not defined by the compiled object")
             continue
         if want == have:
             exact += 1
-            print(f"SAME    {function.symbol} (listing only)")
+            print(f"SAME    {claimed.symbol} (listing only)")
             continue
         ratio = difflib.SequenceMatcher(None, want, have).ratio() * 100
-        print(f"DIFF    {function.symbol} ({ratio:.1f}% similar; < target, > compiled)")
+        print(f"DIFF    {claimed.symbol} ({ratio:.1f}% similar; < target, > compiled)")
         if flow:
             from scripts.kf.sema.index import index
             from scripts.kf.trial_flow import compare_flow, object_flow
 
             if idx is None:
                 idx = index(unit.image)
-            binding = idx.function(function.va)
+            binding = idx.function(claimed.va)
             if binding is not None:
                 for clue in compare_flow(object_flow(target_object, binding, idx),
                                          object_flow(base_object, binding, idx)):
@@ -139,20 +189,25 @@ def compare(unit_name: str, source: Path | None, context: int,
             if line.startswith(("---", "+++")):
                 continue
             print("    " + line.replace("\t", " "))
-    print(f"{exact}/{len(unit.functions)} identical listings in {unit.unit}; "
+    print(f"{exact}/{len(selected)} identical listings in {unit.unit}; "
           "strict exactness requires kf match")
-    return 0 if exact == len(unit.functions) else 1
+    return 0 if exact == len(selected) else 1
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--unit", required=True)
+    parser.add_argument("--unit")
+    parser.add_argument("--function", help="compare one function; finds its unit in bindings.tsv")
+    parser.add_argument("--image", help="image key when --function is shared by several images")
     parser.add_argument("--source", type=Path, help="alternative source with the same claims")
     parser.add_argument("--context", type=int, default=2)
     parser.add_argument("--no-flow", action="store_true",
                         help="skip CFG/flow clues for faster iterative listing comparisons")
     args = parser.parse_args()
-    return compare(args.unit, args.source, args.context, flow=not args.no_flow)
+    if args.unit is None and args.function is None:
+        parser.error("--unit or --function is required")
+    return compare(args.unit, args.source, args.context, flow=not args.no_flow,
+                   function=args.function, image=args.image)
 
 
 if __name__ == "__main__":

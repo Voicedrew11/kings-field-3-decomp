@@ -200,7 +200,10 @@ def compile_source(
                              'KF_GCC257_SOURCE_SHA256': hashlib.sha256(source.read_bytes()).hexdigest()}
         if trace_function is not None:
             trace_environment['KF_GCC257_TRACE_FUNCTION'] = trace_function
-    data_claims = (tuple(claim for claim in scan_data_claims(source)
+    # Fragments resolve as cpp finds them: beside the includer, then -I, so a
+    # disposable copy compiled elsewhere still reaches its unit's fragments.
+    data_claims = (tuple(claim for claim in scan_data_claims(source,
+                                                             include_dirs=tuple(include_dirs))
                          if claim.image is None or claim.image == image_key(image).upper())
                    if source.suffix.lower() == '.c' else ())
     source_sizes = {}
