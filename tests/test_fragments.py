@@ -27,7 +27,7 @@ from scripts.kf.fragments import (
 SOURCES = {
     "src/units/game/body.c": """\
 /* GAME.EXE object game.body: fragments in link order. */
-#include <game/data.h>
+#include <game/core/data.h>
 
 static int counter;
 #define STEP 2
@@ -37,7 +37,7 @@ static int counter;
 """,
     "src/units/open/body.c": """\
 /* OPEN.EXE object open.body. */
-#include <game/data.h>
+#include <game/core/data.h>
 
 #define STEP 3
 
@@ -94,7 +94,7 @@ class FragmentDiscoveryTests(unittest.TestCase):
         self.assertEqual(resolve("src/units/game/x.c", "../../game/y.c"), "src/game/y.c")
         self.assertEqual(resolve("src/fdat/fdat_047.c", "shared/body.inc"),
                          "src/fdat/shared/body.inc")
-        self.assertTrue(is_header("include/game/render.h"))
+        self.assertTrue(is_header("include/game/gfx/render.h"))
         self.assertTrue(is_header("vendor/include/stdarg.h"))
         self.assertFalse(is_header("src/game/first.c"))
         self.assertTrue(is_transient("src/game/.kf-hyp-12-0-first.c"))
