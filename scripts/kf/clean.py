@@ -17,6 +17,7 @@ import tokenize
 import tomllib
 
 from scripts.kf.clean_lexer import resolve_conditionals, rewrite_calls, strip_comments, tidy, tokens
+from scripts.kf.fragments import reachable
 from scripts.kf.paths import REPO
 from scripts.kf.retail import IMAGE_LAYOUTS
 
@@ -116,8 +117,9 @@ def generate(files: dict[str, bytes], *, modern: bool = False) -> dict[str, byte
     manifest = tomllib.loads(files['config/units.toml'].decode())
     units = [unit for unit in manifest['unit'] if unit.get('scope') != 'vendored']
     source_names = {unit['source'] for unit in units}
-    source_names.update(name for name in files
-                        if name.startswith('src/lib/') and name.endswith('.inc'))
+    # Fragments (shared bodies, wrapper parts) are exported with their includers.
+    source_names |= reachable(sorted(source_names), lambda name: (
+        files[name].decode() if name in files else None))
     source_names.update(name for name in files if name.endswith('.h') and (
         name.startswith('include/') or name.startswith('vendor/include/')))
     source_names -= {'include/kf/lib/address.h', 'include/kf/lib/enum.h'}

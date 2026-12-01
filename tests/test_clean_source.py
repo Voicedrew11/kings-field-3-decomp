@@ -7,6 +7,7 @@ import unittest
 from scripts.kf.clean import (
     MARKER, PROVENANCE, clean_c, compare_program, git, publish, validate_output, write_output,
 )
+from scripts.kf.clean_cpp import cpp_fragment_includes
 from scripts.kf.clean_lexer import resolve_conditionals, rewrite_calls, strip_comments, tidy
 
 
@@ -20,6 +21,13 @@ class LexicalControls(unittest.TestCase):
         self.assertNotIn('DATA', result.replace('"DATA(1, 2) /*literal*/"', ''))
         self.assertEqual(clean_c('KF_ENUM_DECODE(KF_ENUM_PROMOTED(Id), call(1, 2))', {'Id': 'int'}),
                          '((int)(call(1, 2)))\n')
+
+    def test_cpp_export_follows_renamed_c_fragments(self):
+        text = ('#include <game.h>\n#include "../../game/gfx/movie.c"\n'
+                '#include "shared/body.inc"\n#include "local.h"\nint x;\n')
+        self.assertEqual(cpp_fragment_includes(text),
+                         '#include <game.h>\n#include "../../game/gfx/movie.cpp"\n'
+                         '#include "shared/body.inc"\n#include "local.h"\nint x;\n')
 
     def test_c_type_representation(self):
         source = '''#include <kf/lib/enum.h>

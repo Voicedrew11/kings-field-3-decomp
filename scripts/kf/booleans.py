@@ -25,6 +25,7 @@ from scripts.kf.casts import (
 )
 from scripts.kf.check_types import select_units
 from scripts.kf.clangd import FLAGS, MODES
+from scripts.kf.fragments import is_header
 from scripts.kf.manifest import Manifest, Unit, load as load_manifest
 from scripts.kf.paths import REPO
 
@@ -99,11 +100,13 @@ class Facts:
     headers: set[str]
     errors: list[str]
     indirect_uses: list[Use]
+    # Implementation text a unit reaches by #include (shared bodies, fragments).
+    fragments: set[str]
 
     @classmethod
     def empty(cls) -> Facts:
         return cls({}, [], [], {}, set(), [], [], set(), {}, set(), set(), set(), set(),
-                   set(), [], [])
+                   set(), [], [], set())
 
 
 def _integer(typ: Any, cindex: Any) -> bool:
@@ -752,10 +755,10 @@ class Extractor:
                 path = Path(str(inclusion.include)).resolve().relative_to(self.repo)
             except ValueError:
                 continue
-            if path.parts and (path.parts[0] == 'include'
-                               or path.parts[:2] == ('vendor', 'include')
-                               or path.suffix == '.inc'):
+            if is_header(path.as_posix()):
                 self.facts.headers.add(str(path))
+            else:
+                self.facts.fragments.add(str(path))
         for node in self.tu.cursor.get_children():
             if node.kind != self.ck.MACRO_INSTANTIATION:
                 continue
@@ -885,7 +888,7 @@ def _merge(results: tuple[Facts, ...]) -> Facts:
         for name in ('writes', 'uses', 'indirect_writes', 'indirect_uses', 'calls', 'errors'):
             getattr(merged, name).extend(getattr(result, name))
         for name in ('pointer_edges', 'definitions', 'address_taken', 'overlaps', 'hazards',
-                     'declarations', 'headers'):
+                     'declarations', 'headers', 'fragments'):
             getattr(merged, name).update(getattr(result, name))
     merged.writes = list(dict.fromkeys(merged.writes))
     merged.uses = list(dict.fromkeys(merged.uses))
@@ -1066,9 +1069,10 @@ def collect(*, images: tuple[str, ...] = (), names: tuple[str, ...] = (), jobs: 
     facts = _merge(results)
     if facts.errors:
         raise RuntimeError('target-C parsing failed:\n' + '\n'.join(facts.errors[:20]))
-    sources = {unit.source for unit in selected} | set(facts.headers)
+    # Any repository text a selected unit includes is covered implementation.
+    sources = {unit.source for unit in selected} | facts.fragments
     missing_sources = sorted(path for path in before if path.startswith(('src/', 'vendor/'))
-                             and path.endswith(('.c', '.inc')) and path not in sources)
+                             and not is_header(path) and path not in sources)
     unreferenced_headers = sorted(path for path in before
                                   if path.startswith(('include/', 'vendor/include/'))
                                   and path.endswith('.h') and path not in facts.headers)
@@ -1107,7 +1111,8 @@ def collect(*, images: tuple[str, ...] = (), names: tuple[str, ...] = (), jobs: 
         'schema': 1, 'mode': 'target-c-gnu89', 'proof_scope': 'observed-source-value-flow',
         'coverage': {
             'variants': len(selected), 'sources': sorted(sources),
-            'headers': sorted(facts.headers), 'declarations': len(facts.declarations),
+            'headers': sorted(facts.headers), 'fragments': sorted(facts.fragments),
+            'declarations': len(facts.declarations),
             'integral_slots': len(rows), 'function_bodies': len(facts.definitions),
             'indirect_write_sites': len(set(facts.indirect_writes)),
             'indirect_call_sites': len({call for call in facts.calls if not call.callee}),
@@ -1144,7 +1149,8 @@ def run(args: argparse.Namespace) -> int:
     coverage = audit['coverage']
     print(f"[bools] {coverage['integral_slots']} integral slots; "
           f"{coverage['variants']} source/image variants; "
-          f"{len(coverage['headers'])} project headers")
+          f"{len(coverage['headers'])} project headers; "
+          f"{len(coverage['fragments'])} included fragments")
     for category, count in audit['summary'].items():
         print(f'[bools] {category}: {count}')
     if args.output:

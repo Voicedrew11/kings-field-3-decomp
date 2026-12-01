@@ -4,6 +4,7 @@ import re
 import json
 
 from scripts.kf.clean_lexer import resolve_conditionals, rewrite_calls, strip_comments, tidy, tokens
+from scripts.kf.fragments import fragment_include
 
 
 def replace(text, old, new, count=1):
@@ -73,96 +74,33 @@ def clean_cpp(text, rules):
     return tidy(result)
 
 
-def effect_constructor(text):
-    # Typed overloads replace the original compiler's implicit argument home slots.
-    declaration = ('KfEffectRecord *effect_pool_construct(\n'
-                   '    u8 id, KfEffectType type, KfEffectKind kind, const VECTOR *position,\n'
-                   '    const SVECTOR *direction, ...)')
-    parameters = ('u8 id, KfEffectType type, KfEffectKind kind, const VECTOR *position,\n'
-                  '    const SVECTOR *direction')
-    common = '''struct EffectArguments {
-    const SVECTOR *rotation = nullptr;
-    KfEffectSoundRequest sound = KF_EFFECT_SOUND_SILENT;
-    KfEffectGroundBranchRole role{};
-    KfEffectHomingMode target{};
-    s32 duration = 0;
-    s32 generations = 0;
-    s32 scale = 0;
-    s32 parent_index = 0;
-};
-
-static KfEffectRecord *effect_pool_construct_impl(''' + parameters + ', const EffectArguments& arguments)'
-    text = replace(text, declaration, common)
-    text = replace(text, '    s32 *va = (s32 *)&direction;', '')
-    text = replace(text, 'KF_ENUM_DECODE(KfEffectGroundBranchRole, *(u16 *)(va + 1))',
-                   'arguments.role')
-    text = replace(text, 'record->propagation.generations_remaining = *(u16 *)(va + 1)',
-                   'record->propagation.generations_remaining = arguments.generations')
-    text = replace(text, '*(u16 *)(va + 1)', 'arguments.duration', 2)
-    text = replace(text, '*(u16 *)(va + 2)', 'arguments.duration')
-    text = replace(text, '*(u16 *)(va + 3)', 'arguments.scale')
-    text = replace(text, '*(u8 *)(va + 1)', 'arguments.parent_index')
-    text = replace(text, 'KF_ENUM_DECODE(KfEffectHomingMode, *(u8 *)(va + 2))', 'arguments.target', 2)
-    text = replace(text, '*(const SVECTOR *)va[1]', '*arguments.rotation', 9)
-    text = re.sub(r'KF_ENUM_DECODE\(KfEffectSoundRequest, va\[[123]\]\)', 'arguments.sound', text)
-    if re.search(r'\bva\b', text):
-        raise ValueError('unconverted effect argument home-slot access')
-    call = 'effect_pool_construct_impl(id, type, kind, position, direction, arguments)'
-    text += '\nKfEffectRecord *effect_pool_construct(' + parameters + ')\n{\n' \
-        '    EffectArguments arguments;\n    return ' + call + ';\n}\n'
-    fields = {'Branch': ('role',), 'Rotation': ('rotation',),
-              'RotationSound': ('rotation', 'sound'), 'DurationSound': ('duration', 'sound'),
-              'Scatter': ('generations', 'duration', 'scale'), 'Sound': ('sound',),
-              'Homing': ('rotation', 'target', 'sound'), 'Parent': ('parent_index',)}
-    for name, members in fields.items():
-        text += '\nKfEffectRecord *effect_pool_construct(' + parameters + \
-            f', KfEffect{name}Arguments value)\n{{\n    EffectArguments arguments;\n'
-        text += ''.join(f'    arguments.{member} = value.{member};\n' for member in members)
-        text += '    return ' + call + ';\n}\n'
-    return text
-
-
 def prepare(name, text):
     """Explicit, counted compatibility changes, confined to the exported C++ tree."""
     text = strip_comments(text)
-    if name == 'src/game/effect_pool.c':
-        text = effect_constructor(text)
-    elif name == 'src/game/menu_enter_mode.c':
-        text = replace(text, 'u32 menu_enter_mode(KfMenuMode menu_mode, ...)',
-                       'static u32 menu_enter_mode_impl(KfMenuMode menu_mode, int argument)')
-        text = replace(text, '        va_list arguments;\n', '', 2)
-        text = replace(text, '        va_start(arguments, menu_mode);\n', '', 2)
-        text = replace(text, 'va_arg(arguments, int)', 'argument', 2)
-        text = replace(text, '        va_end(arguments);\n', '', 2)
-        text += '''
-u32 menu_enter_mode(KfMenuMode mode) { return menu_enter_mode_impl(mode, 0); }
-u32 menu_enter_mode(KfMenuMode mode, KfObjectId id)
-{ return menu_enter_mode_impl(mode, static_cast<int>(id)); }
-u32 menu_enter_mode(KfMenuMode mode, KfItemStockBank bank)
-{ return menu_enter_mode_impl(mode, static_cast<int>(bank)); }
-'''
-    elif name == 'src/game/menu_runtime.c':
-        text = replace(text, 'KfMenuResult menu_list_interact(\n',
-                       'static KfMenuResult menu_list_interact_impl(\n')
-        for domain in ('KfObjectId', 'KfEffectKind'):
-            text += f'''
-KfMenuResult menu_list_interact(
-    const KfMenuList *list, KfMenuConfirmKind confirmation, KfMenuPreviewMode preview,
-    {domain} id, KfItemStockBank bank, KfTradeMode trade)
-{{
-    return menu_list_interact_impl(list, confirmation, preview, static_cast<s32>(id), bank, trade);
-}}
-'''
     if name in ('src/psx/main.c', 'src/game/main.c', 'src/open/main.c', 'src/end/main.c'):
         text = re.sub(r'\b(void|int) main\(', r'extern "C" \1 main(', text)
     return text
+
+
+def cpp_fragment_includes(text):
+    """Respell quoted includes of `.c` fragments as `.cpp`.
+
+    The C++ export renames every `.c` file, the fragments a unit source
+    includes as well as the unit sources, so their includers must follow.
+    """
+    lines = text.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        name = fragment_include(line)
+        if name is not None and name.endswith('.c'):
+            lines[index] = line.replace(f'"{name}"', f'"{name[:-2]}.cpp"', 1)
+    return ''.join(lines)
 
 
 def modernize(files, output):
     rules, support = enum_support(files['include/kf/lib/enum.h'].decode())
     for name in list(output):
         if name.endswith(('.c', '.h', '.inc')):
-            text = clean_cpp(prepare(name, files[name].decode()), rules)
+            text = cpp_fragment_includes(clean_cpp(prepare(name, files[name].decode()), rules))
             # Psy-Q 3.0's LIBGPU.H prototypes AddPrim, DrawOTag and SetSemiTrans;
             # only MEMORY.H and MALLOC.H still carry K&R declarations.
             if name == 'vendor/include/psyq/libc.h':

@@ -3,6 +3,7 @@
 from dataclasses import replace
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import shutil
@@ -160,6 +161,44 @@ class ExecutableReadmeTests(unittest.TestCase):
                         if name != 'source':
                             self.assertEqual((root / 'result').stat().st_mtime_ns, original_mtime)
                 (root / 'result').unlink()
+                self.assertFalse(readme._data_inputs_current('GAME.EXE'))
+
+    def test_rewritten_inputs_with_the_same_bytes_stay_current(self):
+        # A checkout or merge rewrites files with their old contents: Ninja's
+        # modification times say "work to do", the recorded contents do not.
+        if shutil.which('ninja') is None:
+            self.skipTest('Ninja required')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'build').mkdir()
+            graph = root / 'build/build.ninja'
+            graph.write_text(
+                'rule copy\n'
+                '  command = cp source result\n'
+                'build result: copy source | header\n'
+                'build base-game: phony result\n'
+                'build target-game: phony result\n')
+            for name in ('source', 'header'):
+                (root / name).write_text('initial')
+            subprocess.run(['ninja', '-f', str(graph), 'base-game'], cwd=root,
+                           check=True, capture_output=True)
+            with (mock.patch.object(readme, 'REPO', root),
+                  mock.patch.object(readme, 'BUILD', root / 'build')):
+                self.assertTrue(readme._data_inputs_current('GAME.EXE'))
+                for name in ('header', 'source'):
+                    with self.subTest(input=name):
+                        later = (root / 'result').stat().st_mtime_ns + 10**9
+                        (root / name).write_text('initial')
+                        os.utime(root / name, ns=(later, later))
+                        dry = subprocess.run(['ninja', '-n', '-f', str(graph), 'base-game'],
+                                             cwd=root, capture_output=True, text=True)
+                        self.assertNotIn('no work to do', dry.stdout)
+                        self.assertTrue(readme._data_inputs_current('GAME.EXE'))
+                (root / 'header').write_text('changed')
+                self.assertFalse(readme._data_inputs_current('GAME.EXE'))
+                # Without a recorded clean state, pending work is stale.
+                (root / 'build/gen/data-inputs/game.sha256').unlink()
+                (root / 'header').write_text('initial')
                 self.assertFalse(readme._data_inputs_current('GAME.EXE'))
 
     def test_function_refresh_also_updates_data_column(self):

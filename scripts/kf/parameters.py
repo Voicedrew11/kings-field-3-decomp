@@ -229,7 +229,9 @@ def collect(units, compiler: str, sdk: Path, *, root: Path = REPO) -> dict:
             "by_type": group_types(parameters),
             "coverage": {
                 "included_files": sorted(included), "unseen_headers": sorted(headers - included),
-                "unselected_sources": sorted(sources - {unit.source for unit in units}),
+                # A source file a selected unit includes is a covered fragment.
+                "unselected_sources": sorted(sources - {unit.source for unit in units}
+                                             - included),
                 "unowned_parameters": [unowned[key] for key in sorted(unowned)],
                 "limitations": [
                     "Only active declarations in selected manifest C variants and included "

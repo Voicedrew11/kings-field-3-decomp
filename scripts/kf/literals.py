@@ -393,7 +393,10 @@ class Scanner:
         if written is None and cursor.kind != self.ck.CXCursor_DeclRefExpr:
             # Cross-file macro extents cannot be tokenized; name the expansion.
             name = self.macro_at(cursor)
-            if not name or not self.macro_literal(name):
+            if not name:
+                return
+            if not self.macro_literal(name):
+                self.record_body_literal(cursor, name, sink, function, negate)
                 return
             relative, line, column, offset = self.expansion(cursor)
             written = relative, line, column, offset, name
@@ -449,6 +452,54 @@ class Scanner:
         self.facts.sites.append((Site(relative, line, column, offset, spelling, value, origin,
                                       constant, constant_file, sink, function, text, spelled),
                                  self.unit.image, self.unit.unit))
+
+    def record_body_literal(self, cursor: Any, name: str, sink: Sink, function: str,
+                            negate: bool) -> None:
+        """Record a literal from the body of function-like macro NAME.
+
+        A literal's spelling location inside a macro body is out of reach here:
+        pylibclang binds clang_getSpellingLocation's out-parameters as plain
+        ints, and clang_getToken finds nothing when the body's token ends the
+        expansion (its end location falls outside the macro's buffer), which is
+        the usual case for a statement macro (`(e)->reach = (r); ... | 0x8...`)
+        defined in a header or an earlier fragment. The written token is found
+        in the macro's definition instead: the first body literal (following
+        macros the body names) worth the evaluated value that no site of this
+        expansion has claimed yet.
+        """
+        value = self.evaluate(cursor)
+        if value is None:
+            return
+        candidates = self.body_literals(name, value)
+        if not candidates:
+            return
+        relative, line, column, offset = self.expansion(cursor)
+        if not relative.startswith(("src/", "include/")):
+            return
+        claimed = {site.spelled for site, _, _ in self.facts.sites
+                   if (site.file, site.offset, site.constant) == (relative, offset, name)}
+        spelled_file, spelled_offset, token = next(
+            (candidate for candidate in candidates
+             if f"{candidate[0]}:{candidate[1]}" not in claimed), candidates[0])
+        self.facts.sites.append((Site(
+            relative, line, column, offset, token, -value if negate else value,
+            "macro-constant", name, spelled_file, sink, function,
+            self.line_text(relative, line), f"{spelled_file}:{spelled_offset}"),
+            self.unit.image, self.unit.unit))
+
+    def body_literals(self, name: str, value: int, depth: int = 0) -> list[tuple[str, int, str]]:
+        """(file, offset, spelling) of each literal token worth VALUE that macro
+        NAME's definition writes, in body order, through the macros it names."""
+        relative, tokens, offsets = self.macros().get(name, ("", [], []))
+        if not relative.startswith(("src/", "include/")) or depth > 8:
+            return []
+        found = []
+        for token, offset in zip(tokens, offsets):
+            if token_value(token) == value:
+                found.append((relative, offset, token))
+            elif IDENTIFIER.fullmatch(token) and token != name and token in self.macros():
+                found += self.body_literals(token, value, depth + 1)
+        return found
 
     def macros(self) -> dict[str, tuple[str, list[str], list[int]]]:
         if not hasattr(self, "_macros"):
@@ -891,6 +942,18 @@ class Scanner:
             self.walk(cursor, Sink("init"), function, switch)
         else:
             self.walk(cursor, self.slot_sink("init", key), function, switch)
+
+
+def token_value(token: str) -> int | None:
+    """The value of an integer or plain character literal token, else None."""
+    if NUMBER.fullmatch(token):
+        digits = token.rstrip("uUlL")
+        if digits[:2] in ("0x", "0X"):
+            return int(digits, 16)
+        return int(digits, 8) if len(digits) > 1 and digits[0] == "0" else int(digits)
+    if CHARACTER.fullmatch(token) and len(token) == 3:
+        return ord(token[1])
+    return None
 
 
 def _scan(arguments: tuple[Unit, Path, list[str]]) -> UnitFacts:

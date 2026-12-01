@@ -140,7 +140,30 @@ file.
 Mode 2 disc (`KF_CANDIDATE_IMAGES` selects which ones, for controlled hybrid
 tests). The retail BIN must match the disc SHA-256 in `config/images.toml`.
 Every changed sector's EDC and P/Q ECC is regenerated; `kf-run-retail` boots
-the unmodified disc.
+the unmodified disc. Both take `--prepare-only` to write the disc and cue under
+`build/emulator/` without starting an emulator.
+
+#### Boot shell
+
+Booting needs PCSX-Redux, which only the separate boot shell carries:
+
+```sh
+nix develop .#boot -c kf-run-candidate
+```
+
+The default shell leaves it out because the flake's pinned build
+(`nix/pcsx-redux.nix`, version `6d083a39`) was downloaded from a distrib.app
+URL that now returns 404, so a fresh store cannot fetch it. The pin is kept
+unchanged; a store that lacks it can take the build from a local copy of that
+zip, which Nix accepts by its hash:
+
+```sh
+nix-store --add-fixed sha256 PCSX-Redux-6d083a39-linux-x86_64.zip
+```
+
+Outside the boot shell, `kf-run-retail` and `kf-run-candidate` stop with a
+message pointing here unless `PCSX_REDUX_BIN` and `PCSX_REDUX_BIOS` name an
+emulator and its BIOS.
 
 Existing source-to-EXE outputs can be compared again without rebuilding them:
 

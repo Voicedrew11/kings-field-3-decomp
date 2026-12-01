@@ -23,6 +23,7 @@ from typing import Any, Sequence
 
 from scripts.kf.check_types import select_units
 from scripts.kf.clangd import FLAGS, MODES
+from scripts.kf.fragments import is_header
 from scripts.kf.manifest import Manifest, Unit, load as load_manifest
 from scripts.kf.paths import REPO
 from scripts.kf.retail import IMAGE_NAMES
@@ -71,6 +72,8 @@ class Audit:
     external_macro_casts: int
     sites: tuple[CastSite, ...]
     headers_seen: tuple[str, ...]
+    # Implementation text the units reach by #include (shared bodies, fragments).
+    fragments_seen: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -89,6 +92,7 @@ class _UnitResult:
     external_macro_casts: int
     headers: tuple[str, ...]
     errors: tuple[str, ...]
+    fragments: tuple[str, ...] = ()
 
 
 def _cindex():
@@ -185,6 +189,7 @@ def _parse_unit(unit: Unit, repo: Path, sdk: Path, cindex: Any) -> _UnitResult:
         if diagnostic.severity >= cindex.Diagnostic.Error
     )
     headers: set[str] = set()
+    fragments: set[str] = set()
     for inclusion in translation_unit.get_includes():
         if inclusion.include is None:
             continue
@@ -192,8 +197,10 @@ def _parse_unit(unit: Unit, repo: Path, sdk: Path, cindex: Any) -> _UnitResult:
             relative = Path(str(inclusion.include)).resolve().relative_to(repo)
         except ValueError:
             continue
-        if relative.parts and (relative.parts[0] == "include" or relative.suffix == ".inc"):
+        if is_header(relative.as_posix()):
             headers.add(str(relative))
+        else:
+            fragments.add(str(relative))
 
     casts: list[_RawCast] = []
     ast_casts = 0
@@ -242,7 +249,7 @@ def _parse_unit(unit: Unit, repo: Path, sdk: Path, cindex: Any) -> _UnitResult:
     walk(translation_unit.cursor)
     return _UnitResult(
         tuple(casts), ast_casts, external_macro_casts,
-        tuple(sorted(headers)), errors,
+        tuple(sorted(headers)), errors, tuple(sorted(fragments)),
     )
 
 
@@ -332,15 +339,20 @@ def collect(
         ))
 
     headers = tuple(sorted({header for result in results for header in result.headers}))
+    fragments = tuple(sorted({path for result in results for path in result.fragments}))
     if not images and not names:
-        expected_headers = {
-            path for path in before if (path.startswith("include/") and path.endswith(".h"))
-            or path.endswith(".inc")
+        # Every project header and every source file that is not a unit source
+        # (an included fragment) must have been parsed by some unit.
+        unit_sources = {unit.source for unit in selected}
+        expected = {
+            path for path in before
+            if (path.startswith("include/") and path.endswith(".h"))
+            or (path.startswith("src/") and path not in unit_sources)
         }
-        missing = sorted(expected_headers - set(headers))
+        missing = sorted(expected - set(headers) - set(fragments))
         if missing:
             raise RuntimeError(
-                f"cast audit did not parse {len(missing)} project header(s): "
+                f"cast audit did not parse {len(missing)} project header(s) or fragment(s): "
                 + ", ".join(missing[:10])
             )
     return Audit(
@@ -349,6 +361,7 @@ def collect(
         sum(result.external_macro_casts for result in results),
         tuple(sites),
         headers,
+        fragments,
     )
 
 
@@ -406,6 +419,7 @@ def document(audit: Audit, sites: Sequence[CastSite]) -> dict[str, Any]:
         "ast_cast_expansions": audit.ast_casts,
         "external_macro_cast_expansions": audit.external_macro_casts,
         "headers_seen": list(audit.headers_seen),
+        "fragments_seen": list(audit.fragments_seen),
         "summary": summary(sites),
         "sites": [asdict(site) for site in sites],
     }

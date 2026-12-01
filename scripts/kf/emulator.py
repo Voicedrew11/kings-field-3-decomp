@@ -154,6 +154,18 @@ def build_candidate(repo: Path, disc: Path, output: Path) -> Path:
     return output
 
 
+def emulator(mode: str) -> tuple[Path, Path]:
+    """PCSX-Redux and its BIOS from the boot shell, or a clear refusal."""
+    paths = [os.environ.get(name, "") for name in ("PCSX_REDUX_BIN", "PCSX_REDUX_BIOS")]
+    if not all(paths) or not all(Path(path).is_file() for path in paths):
+        raise SystemExit(
+            f"[kf-run-{mode}] PCSX-Redux is not in this shell. Run this inside "
+            "`nix develop .#boot`, or set PCSX_REDUX_BIN and PCSX_REDUX_BIOS to an "
+            "emulator and its BIOS. The flake's pinned PCSX-Redux download is gone; "
+            "see docs/executable-linking.md#boot-shell. --prepare-only needs no emulator.")
+    return Path(paths[0]), Path(paths[1])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("retail", "candidate"))
@@ -174,8 +186,7 @@ def main() -> int:
         print(f"[kf-run-{args.mode}] prepared {cue}", flush=True)
         return 0
 
-    pcsx = Path(os.environ["PCSX_REDUX_BIN"])
-    bios = Path(os.environ["PCSX_REDUX_BIOS"])
+    pcsx, bios = emulator(args.mode)
     extra = pcsx_args[1:] if pcsx_args[:1] == ["--"] else pcsx_args
     command = [str(pcsx), "-run", "-bios", str(bios), "-iso", str(cue), *extra]
     print(f"[kf-run-{args.mode}] launching {cue}", flush=True)
