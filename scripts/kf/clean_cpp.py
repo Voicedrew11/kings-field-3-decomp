@@ -77,7 +77,8 @@ def clean_cpp(text, rules):
 def prepare(name, text):
     """Explicit, counted compatibility changes, confined to the exported C++ tree."""
     text = strip_comments(text)
-    if name in ('src/psx/main.c', 'src/game/main.c', 'src/open/main.c', 'src/end/main.c'):
+    if name in ('src/boot/main.c', 'src/game/core/main.c', 'src/frontend/title/main.c',
+                'src/frontend/ending/main.c'):
         text = re.sub(r'\b(void|int) main\(', r'extern "C" \1 main(', text)
     return text
 
