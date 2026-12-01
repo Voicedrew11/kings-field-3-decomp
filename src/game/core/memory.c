@@ -5,18 +5,9 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
-#include <psyq/sdk.h>
-#include <psyq/cd.h>
-#include <psyq/kernel.h>
 #include <game/cd/cd.h>
-#include <game/cd/cd_stream.h>
 #include <MALLOC.H>
 #include <game/core/memory.h>
-#include <psyq/libc.h>
-#include <game/sound/sound.h>
-#include <game/core/data.h>
-#include <game/core/funcs.h>
 
 /* Main RAM: 2 MiB from 0x80000000. */
 #define RAM_BASE 0x80000000

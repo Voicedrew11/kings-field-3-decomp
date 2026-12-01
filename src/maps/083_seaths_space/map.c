@@ -7,7 +7,6 @@
 #define FADE_APPROACH_BLEND_STEP 64
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/libc.h>
 #include <game/core/data.h>

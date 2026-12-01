@@ -7,7 +7,6 @@
 #include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <game/math/math.h>
 #include <game/core/data.h>
@@ -19,7 +18,6 @@
 #include <game/player/player.h>
 #include <game/menu/menu.h>
 #include <game/map_object/map_object.h>
-#include <game/map/scene.h>
 #include <game/cd/cd_stream.h>
 #include <game/sound/sound.h>
 #include <game/core/memory.h>

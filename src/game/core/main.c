@@ -9,7 +9,6 @@
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <psyq/audio.h>
 #include <psyq/press.h>

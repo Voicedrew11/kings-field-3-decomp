@@ -9,19 +9,8 @@
 #include <psyq/sdk.h>
 #include <game/core/data.h>
 #include <game/gfx/render.h>
-#include <INLINE.H>
-#include <psyq/cd.h>
 #include <psyq/libc.h>
-#include <GTEMAC.H>
-#include <kf/lib/null.h>
-#include <game/sound/sound.h>
-#include <game/actor/actor.h>
-#include <game/map_object/map_object.h>
 #include <stdarg.h>
-#include <MALLOC.H>
-#include <RAND.H>
-#include <game/cd/cd.h>
-#include <game/player/player.h>
 
 ADDRESS(0x80041ad4, 0x2c8)
 void render_sprite_record(SpriteRec *sprite, u16 mode, u8 *rgb)

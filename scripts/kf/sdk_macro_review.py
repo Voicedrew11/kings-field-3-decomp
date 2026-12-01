@@ -148,10 +148,6 @@ def main() -> None:
                 family = "setVector/copyVector/addVector"
                 if trial:
                     decision = "isolated_trial_" + trial["macro"]
-                elif path.endswith("world_translate.c"):
-                    decision = "scalar_component_increments_no_vector_operand"
-                elif path.endswith("effect_scatter.c") and 49 <= line <= 59:
-                    decision = "subtraction_not_addVector"
                 else:
                     decision = "partial_reordered_or_interleaved_vector_writes"
             elif field == "code":
@@ -160,30 +156,13 @@ def main() -> None:
             elif field in {"x0", "x1", "x2", "x3", "y0", "y1", "y2", "y3",
                            "u0", "u1", "u2", "u3", "v0", "v1", "v2", "v3"}:
                 family = "setXY/setUV"
-                if path.endswith("tmd_pipeline.c"):
-                    decision = "packed_word_or_halfword_transfer"
-                elif path.endswith("notification_quad.c"):
-                    decision = "trial_changed_exact_listing"
-                elif path.endswith("menu_transition.c"):
-                    decision = "single_site_trials_unchanged_combined_trial_changed"
-                else:
-                    decision = "quad_trial_nonexact_or_store_order_differs"
+                decision = "quad_trial_nonexact_or_store_order_differs"
             elif field in {"clut", "tpage"}:
                 family = "setClut/setTPage"
-                if (field == "clut" and path.endswith("menu_render_primitives.c")
-                        and 418 <= line < 495):
-                    decision = "getClut_trial_changed_exact_listing"
-                else:
-                    decision = "direct_value_or_packed_copy_not_GetClut_or_GetTPage_call"
+                decision = "direct_value_or_packed_copy_not_GetClut_or_GetTPage_call"
             elif field in {"x", "y", "w", "h"}:
                 family = "setRECT/setWH"
-                if field in {"w", "h"} and path.endswith((
-                        "floor_item_find_free.c", "menu_display_state.c")) and line in {36, 37, 38, 39}:
-                    decision = "setWH_full_listing_identical_trial"
-                elif path.endswith("frontend/title/main.c"):
-                    decision = "setRECT_trial_changed_exact_listing"
-                else:
-                    decision = "no_contiguous_four_field_RECT_shape_or_partial_update"
+                decision = "no_contiguous_four_field_RECT_shape_or_partial_update"
             else:
                 family = "primitive pad"
                 decision = "non_primitive_field"

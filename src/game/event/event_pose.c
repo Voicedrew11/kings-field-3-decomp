@@ -6,24 +6,13 @@
 #include <kf/lib/address.h>
 #include <kf/lib/null.h>
 #include <kf/lib/types.h>
-#include <sys/types.h>
 #include <psyq/sdk.h>
 #include <game/math/math.h>
 #include <game/core/data.h>
 #include <game/core/misc.h>
 #include <game/gfx/render.h>
 #include <game/core/funcs.h>
-#include <game/cd/cd.h>
-#include <game/actor/actor.h>
-#include <game/player/player.h>
-#include <game/menu/menu.h>
-#include <game/map_object/map_object.h>
-#include <game/map/scene.h>
-#include <game/cd/cd_stream.h>
 #include <game/sound/sound.h>
-#include <game/core/memory.h>
-#include <psyq/libc.h>
-#include <stdarg.h>
 
 /* (x, y + dy, z + dz) turned by (-pitch, yaw, 0), relative to the player's eye. */
 ADDRESS(0x8005be28, 0xb8)
