@@ -11,6 +11,13 @@ whole-program build. Every compile receives a disposable sibling source and an
 isolated object directory, so parallel states cannot overwrite one another and
 the configured source is never rewritten.
 
+The substitutions apply to the file that holds the function's claim: the
+unit's wrapper, or the fragment that holds the function. For a fragment each
+state writes a disposable copy beside it (a dot file, so its relative
+includes resolve), copies of any fragments between it and the wrapper (an
+area module's `map.c` for a `src/maps/common/` body), and a disposable
+wrapper whose include chain leads to them.
+
 The manifest uses exact, unique text spans rather than regular expressions:
 
 ```json

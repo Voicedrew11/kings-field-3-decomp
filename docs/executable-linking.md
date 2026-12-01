@@ -106,25 +106,28 @@ and reads `GAME.EXE`'s data in place, and links no SDK code of its own.
   entries satisfy that rule; the packing step only appends the frame and
   never rewrites linked bytes.
 
-The handler table is the module source's `const FdatHeader` and the first
-bytes of its `RODATA()` claim: `.rdata` leads the text group, so it lands at
-the origin, and any switch tables follow it in cc1 order. A module's code
-reads `GAME.EXE`'s small data with `lui`/low pairs (no module uses `$gp`), so
-its units compile `-G0`. A partially claimed module is reported `partial` like
-a partial program. `kf link --compare-only` compares a module's file bytes
-strictly (header size 0) and keeps it out of the island report.
+The handler table is the module's `const FdatHeader` (in its `map.c`) and the
+first bytes of the `RODATA()` claim in its wrapper: `.rdata` leads the text
+group, so it lands at the origin, and any switch tables follow it in cc1
+order. A module's code reads `GAME.EXE`'s small data with `lui`/low pairs (no
+module uses `$gp`), so its units compile `-G0`. A partially claimed module is
+reported `partial` like a partial program. `kf link --compare-only` compares a
+module's file bytes strictly (header size 0) and keeps it out of the island
+report.
 
-All 28 modules are claimed whole (`src/maps/NNN_<area>/map.c`), every function in
-them is exact, and all 28 relink byte-identically, checksum frame included
-(`kf link --compare-only`: 0 file bytes differ). That proves the module link
-model: one compilation unit per module, `.rdata` (the handler table, then the
-switch tables in function order) first, then `.text`, then `.data`
-(`FDAT_023.BIN`'s two `SVECTOR` offsets, the light records of
-`FDAT_014`/`020`/`080`, `FDAT_008`'s bit table), no padding between units.
+All 28 modules are claimed whole (wrapper `src/units/fdat_nnn/main.c`, code
+`src/maps/NNN_<area>/map.c`), every function in them is exact, and all 28
+relink byte-identically, checksum frame included (`kf link --compare-only`: 0
+file bytes differ). That proves the module link model: one compilation unit
+per module, `.rdata` (the handler table, then the switch tables in function
+order) first, then `.text`, then `.data` (`FDAT_023.BIN`'s two `SVECTOR`
+offsets, the light records of `FDAT_014`/`020`/`080`, `FDAT_008`'s bit table),
+no padding between units.
 
 ## PSX.EXE
 
-`src/boot/main.c` (one unit, `psx.main`, profile `gcc260-o2-g8`) links with
+`psx.main` (wrapper `src/units/psx/main.c`, code `src/boot/main.c`, profile
+`gcc260-o2-g8`), the image's one unit, links with
 `2MBYTE.OBJ`, which supplies `__main` (`0x80010118`) and the entry point
 `__SN_ENTRY_POINT` (`0x80010120`), then LIBAPI's `EnterCriticalSection`,
 `SetMem`, `_96_init`, `InitHeap`, `Load`, `Exec` and `_96_remove` stubs and

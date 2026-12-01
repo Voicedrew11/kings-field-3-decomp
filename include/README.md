@@ -72,6 +72,8 @@ yet: GAME.EXE is not linked, and those globals are only named in `config/retail/
   wrapper (`src/units/game/player_runtime.c`) when the statement covers a whole object split over several fragments
   (`actor.h`, `effect.h`, `map_object.h`, `menu.h`, `player.h`). `kf layout rewrite-paths` respells moved sources and
   headers in comments, docs and the curated TSV evidence.
+- **A fragment lists the headers it uses**, after its head comment; `kf layout trim-includes` drops a line the
+  fragment does not use when removing it leaves every including unit's tokens unchanged.
 - **Every header is guarded**, so including it again adds no tokens; the split objects' fragments rely on that. Guards
   read `<image>_<file name>_H`: `GAME_` under `game/`, `FDAT_` under `maps/`, `KF_OPEN_` and `KF_END_` under
   `frontend/`, `KF_` under `kf/`.
