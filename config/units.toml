@@ -134,7 +134,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.player_runtime"
 image = "GAME.EXE"
-source = "src/game/player_runtime.c"
+source = "src/units/game/player_runtime.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
