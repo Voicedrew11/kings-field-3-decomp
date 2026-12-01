@@ -61,7 +61,7 @@ class CastAuditTest(unittest.TestCase):
                 {site.location.file for site in audit.sites},
                 {"src/body.inc", "include/casts.h"},
             )
-            self.assertIn('src/body.inc', audit.headers_seen)
+            self.assertIn('src/body.inc', audit.fragments_seen)
             macro = next(site for site in audit.sites
                          if site.location.file == "include/casts.h"
                          and site.category == "pointer")

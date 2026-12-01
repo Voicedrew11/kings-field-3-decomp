@@ -1,4 +1,4 @@
-"""Implementation fragments in the editor commands.
+"""Implementation fragments in the editor commands and the source audits.
 
 The fixture is a wrapper layout: two unit sources (one per image) that include
 `.c` fragments, one private to the GAME.EXE object and one shared by both
@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
+from scripts.kf import booleans, casts, parameters
 from scripts.kf.clangd import commands, generate, prefix_path, prefix_text
 from scripts.kf.fragments import inclusions
 from scripts.kf.manifest import Manifest, Profile, Unit
@@ -212,6 +213,63 @@ class ClangdFragmentTests(unittest.TestCase):
                         bare = arguments[:at] + arguments[at + 2:]
                         run = subprocess.run(bare, capture_output=True, text=True)
                         self.assertNotEqual(run.returncode, 0, (mode, entry["file"]))
+
+
+class AuditCoverageTests(unittest.TestCase):
+    def test_booleans_cover_included_fragments(self) -> None:
+        with TemporaryDirectory() as directory:
+            repo = checkout(directory)
+            audit = booleans.collect(repo=repo, sdk=repo / "sdk", manifest=manifest(), jobs=1)
+            coverage = audit["coverage"]
+            self.assertEqual(coverage["missing_sources"], [])
+            self.assertEqual(coverage["fragments"], [
+                "src/game/first.c", "src/lib/shared.c", "src/lib/shared_tail.c"])
+            self.assertEqual(coverage["headers"], ["include/game.h"])
+            self.assertIn("src/game/first.c", coverage["sources"])
+            images = {row["image"] for row in audit["slots"] if row["name"] == "shared_ready"
+                      and row["kind"] == "return"}
+            self.assertEqual(images, {"GAME.EXE", "OPEN.EXE"})
+            first = [row for row in audit["slots"] if row["name"] == "first_step"]
+            self.assertEqual({row["location"]["file"] for row in first}, {"src/game/first.c"})
+
+    def test_booleans_reject_an_unincluded_fragment(self) -> None:
+        with TemporaryDirectory() as directory:
+            repo = checkout(directory, {"src/game/orphan.c": "int orphan;\n"})
+            with self.assertRaisesRegex(RuntimeError, r"incomplete.*src/game/orphan\.c"):
+                booleans.collect(repo=repo, sdk=repo / "sdk", manifest=manifest(), jobs=1)
+
+    def test_casts_cover_included_fragments(self) -> None:
+        with TemporaryDirectory() as directory:
+            repo = checkout(directory)
+            audit = casts.collect(repo=repo, sdk=repo / "sdk", manifest=manifest(), jobs=1)
+            self.assertEqual(audit.headers_seen, ("include/game.h",))
+            self.assertEqual(audit.fragments_seen, (
+                "src/game/first.c", "src/lib/shared.c", "src/lib/shared_tail.c"))
+            site = next(site for site in audit.sites
+                        if site.location.file == "src/lib/shared.c")
+            self.assertEqual({context.image for context in site.contexts},
+                             {"GAME.EXE", "OPEN.EXE"})
+            self.assertEqual(casts.summary(audit.sites)["by_scope"], {"source": 1})
+
+    def test_casts_reject_an_unincluded_fragment(self) -> None:
+        with TemporaryDirectory() as directory:
+            repo = checkout(directory, {"src/game/orphan.c": "int orphan;\n"})
+            with self.assertRaisesRegex(RuntimeError, r"src/game/orphan\.c"):
+                casts.collect(repo=repo, sdk=repo / "sdk", manifest=manifest(), jobs=1)
+            partial = casts.collect(repo=repo, sdk=repo / "sdk", manifest=manifest(), jobs=1,
+                                    names=("game.body",))
+            self.assertEqual(partial.variants, 1)
+
+    def test_parameters_treat_included_fragments_as_selected(self) -> None:
+        with TemporaryDirectory() as directory:
+            repo = checkout(directory, {"src/game/orphan.c": "int orphan;\n"})
+            report = parameters.collect(manifest().units, "clang", repo / "sdk", root=repo)
+            coverage = report["coverage"]
+            self.assertEqual(coverage["unselected_sources"], ["src/game/orphan.c"])
+            self.assertEqual(coverage["unseen_headers"], [])
+            self.assertIn("src/lib/shared_tail.c", coverage["included_files"])
+            names = {(row["file"], row["name"]) for row in report["parameters"]}
+            self.assertIn(("src/lib/shared.c", "value"), names)
 
 
 if __name__ == "__main__":
