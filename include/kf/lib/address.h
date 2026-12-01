@@ -19,19 +19,21 @@
 
 /*
  * Per-image retail claim for a function that one source reconstructs into more
- * than one linked program. A shared source (under src/lib/) precedes each
- * definition with one ADDRESS_AT() per image it appears in, spelling that
- * image's start address and retail body size:
+ * than one linked program. A fragment that units of several images include
+ * precedes each definition with one ADDRESS_AT() per image it appears in,
+ * spelling that image's start address and retail body size:
  *
  *     ADDRESS_AT("GAME", 0x800202fc, 0x68)
  *     ADDRESS_AT("OPEN", 0x80019598, 0x68)
  *     void matrix_interpolate(...)
  *
- * The source is listed as one unit per image in config/units.toml; model.py
- * binds each unit's functions to the ADDRESS_AT() addresses whose image matches
- * that unit, so the C text is written once while the addresses stay
- * image-qualified. A source may not mix ADDRESS_AT() with the name-rebinding
- * bind mode. Claims for a given image still ascend and cover a contiguous run.
+ * Each image compiles the fragment through its own unit in config/units.toml;
+ * model.py binds each unit's functions to the ADDRESS_AT() addresses whose
+ * image matches that unit, so the C text is written once while the addresses
+ * stay image-qualified. A source may not mix ADDRESS_AT() with the
+ * name-rebinding bind mode, which the src/maps/common/ bodies use instead
+ * (plain ADDRESS() resolved by name in each FDAT image). Claims for a given
+ * image still ascend and cover a contiguous run.
  */
 #define ADDRESS_AT(image, va, size)
 
