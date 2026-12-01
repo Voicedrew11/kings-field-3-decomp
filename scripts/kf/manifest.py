@@ -42,8 +42,6 @@ REQUIRE_UNIT_WRAPPERS = True
 UNIT_WRAPPER_ROOT = "src/units"
 # TODO(layout stage 3): the 9 split units; delete each name as its split lands.
 PENDING_SPLIT_UNITS = frozenset({
-    "game.cd_memory",
-    "game.menu_root",
     "game.player_runtime",
     "game.view",
     "game.display",
