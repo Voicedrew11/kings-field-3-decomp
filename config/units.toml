@@ -116,7 +116,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.cd_memory"
 image = "GAME.EXE"
-source = "src/game/cd_memory.c"
+source = "src/units/game/cd_memory.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
