@@ -152,7 +152,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.display"
 image = "GAME.EXE"
-source = "src/game/display.c"
+source = "src/units/game/display.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
