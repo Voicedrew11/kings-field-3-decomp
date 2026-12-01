@@ -178,6 +178,19 @@ class FragmentRuleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, f"{limit}-character"):
             _check_path_lengths([fits[:-2] + 'a.c'])
 
+    def test_fragment_include_may_carry_a_block_comment(self) -> None:
+        wrapper = self.paths['src/units/game/sample.c']
+        wrapper.write_text(WRAPPER.replace('a.c"', 'a.c" /* first */')
+                           .replace('b.c"', 'b.c" /* second,\n   continued */'))
+        users = _fragment_users(Path("units.toml"), [("game.sample", "GAME.EXE", wrapper)])
+        self.assertEqual(len(users), 3)
+        claims, _data = scan_source(wrapper)
+        self.assertEqual([claim.name for claim in claims], ['a', 'c', 'b'])
+        # cpppsx-260 rejects a `//` comment there, so that line is no include.
+        wrapper.write_text(WRAPPER.replace('b.c"', 'b.c" // second'))
+        claims, _data = scan_source(wrapper)
+        self.assertEqual([claim.name for claim in claims], ['a'])
+
     def test_shared_fragment_data_needs_its_image(self) -> None:
         self.paths['src/game/a.c'].write_text('DATA(0x80030000, 4, ".data")\nint a = 0;\n')
         wrapper = self.paths['src/units/game/sample.c']

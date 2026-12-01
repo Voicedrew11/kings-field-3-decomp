@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from scripts.kf.fragments import fragment_include, fragment_includes
 from scripts.kf.paths import REPO
 from scripts.kf.retail import read_tsv, write_tsv
 
@@ -87,11 +88,6 @@ SDATA_RE = re.compile(
 )
 
 
-# A quoted include of C implementation text: a fragment (`.c`, or the older
-# `.inc`) whose lines belong to the including unit. Headers are not followed.
-SHARED_INCLUDE_RE = re.compile(r'^\s*#\s*include\s+"([^"\n]+\.(?:inc|c))"\s*$')
-
-
 @dataclass(frozen=True)
 class IncludeEdge:
     """One implementation include: INCLUDER's LINE pulls in the fragment TARGET."""
@@ -122,12 +118,12 @@ def include_edges(source: Path, include_dirs: tuple[Path, ...] = (),
     if source.resolve() in parents:
         raise ValueError(f'{source}: cyclic implementation include')
     parents = (*parents, source.resolve())
-    for line, text in enumerate(source.read_text(encoding='utf-8').splitlines(), 1):
-        match = SHARED_INCLUDE_RE.fullmatch(text)
-        if match:
-            target = resolve_fragment(source, match[1], include_dirs)
-            yield IncludeEdge(source, line, target)
-            yield from include_edges(target, include_dirs, parents)
+    # A quoted include of C implementation text (fragments.fragment_include):
+    # its lines belong to the including unit. Headers are not followed.
+    for line, name in fragment_includes(source.read_text(encoding='utf-8')):
+        target = resolve_fragment(source, name, include_dirs)
+        yield IncludeEdge(source, line, target)
+        yield from include_edges(target, include_dirs, parents)
 
 
 def implementation_includes(source: Path,
@@ -152,9 +148,9 @@ def source_lines(source: Path, parents: tuple[Path, ...] = (), *,
         raise ValueError(f'{source}: cyclic implementation include')
     parents = (*parents, source.resolve())
     for line, text in enumerate(source.read_text(encoding='utf-8').splitlines(), 1):
-        match = SHARED_INCLUDE_RE.fullmatch(text)
-        if match:
-            yield from source_lines(resolve_fragment(source, match[1], include_dirs), parents,
+        name = fragment_include(text)
+        if name is not None:
+            yield from source_lines(resolve_fragment(source, name, include_dirs), parents,
                                     include_dirs=include_dirs)
         else:
             yield text, source, line

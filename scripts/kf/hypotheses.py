@@ -31,7 +31,8 @@ from pathlib import Path
 from scripts.kf import compile as compiler
 from scripts.kf import gcc_trace
 from scripts.kf.manifest import Unit, load as load_manifest
-from scripts.kf.model import SHARED_INCLUDE_RE, IncludeEdge, resolve_fragment, scan_claims
+from scripts.kf.fragments import fragment_includes
+from scripts.kf.model import IncludeEdge, resolve_fragment, scan_claims
 from scripts.kf.paths import BUILD, REPO
 
 QUOTED_RE = re.compile(rb'"([^"]+)"')
@@ -117,13 +118,11 @@ def include_chain(source: Path, target: Path,
         return ()
     if source.resolve() in parents:
         raise ValueError(f"{source}: cyclic implementation include")
-    for line, text in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
-        match = SHARED_INCLUDE_RE.fullmatch(text)
-        if match:
-            child = resolve_fragment(source, match[1])
-            rest = include_chain(child, target, (*parents, source.resolve()))
-            if rest is not None:
-                return (IncludeEdge(source, line, child), *rest)
+    for line, name in fragment_includes(source.read_text(encoding="utf-8")):
+        child = resolve_fragment(source, name)
+        rest = include_chain(child, target, (*parents, source.resolve()))
+        if rest is not None:
+            return (IncludeEdge(source, line, child), *rest)
     return None
 
 

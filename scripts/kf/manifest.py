@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from scripts.kf.delink import Datum, Function, Module, load_catalog
+from scripts.kf.fragments import orphans as tree_orphans
 from scripts.kf.model import (
     Claim,
     DataClaim,
@@ -512,15 +513,8 @@ def _check_path_lengths(paths: list[str]) -> None:
 
 def _check_source_tree(unit_sources: set[str], fragments: set[str], root: Path = REPO) -> None:
     """Every src/**/*.c (and *.inc) is a unit source or an included fragment."""
-    orphans = sorted(
-        relative
-        for file in (root / "src").rglob("*")
-        if file.suffix in {".c", ".inc"} and file.is_file()
-        # Dot files are disposable copies (kf hypotheses) and never units.
-        and not file.name.startswith(".")
-        and (relative := file.relative_to(root).as_posix()) not in unit_sources
-        and relative not in fragments
-    )
+    # Dot files are disposable copies (kf hypotheses) and never units.
+    orphans = tree_orphans(root, unit_sources, fragments)
     if orphans:
         raise ValueError(
             f"no unit lists or includes {', '.join(orphans)}; every src/ C file is a "
