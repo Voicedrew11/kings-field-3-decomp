@@ -176,7 +176,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.effect_runtime"
 image = "GAME.EXE"
-source = "src/game/effect_runtime.c"
+source = "src/units/game/effect_runtime.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]

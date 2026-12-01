@@ -47,7 +47,6 @@ PENDING_SPLIT_UNITS = frozenset({
     "game.view",
     "game.display",
     "game.map_object",
-    "game.effect_runtime",
     "game.event_pose_interpolate",
 })
 # TODO(layout stage 4): the FDAT overlay units (maps/).
