@@ -164,7 +164,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.map_object"
 image = "GAME.EXE"
-source = "src/game/map_object.c"
+source = "src/units/game/map_object.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
