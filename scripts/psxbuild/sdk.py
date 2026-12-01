@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+import posixpath
 import re
 import shutil
 import struct
@@ -133,21 +134,105 @@ def dos_text(path: Path) -> None:
     path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
 
 
+# A cpp line marker and its file name: `# 12 "src/units/game/../../game/x.c" 2`.
+LINE_MARKER_RE = re.compile(rb'^(#[ \t]*(?:line[ \t]+)?[0-9]+[ \t]+")((?:[^"\\\n]|\\.)*)(")', re.M)
+# A cc1 debug file directive: `.file 3 "src/game/x.c"`.
+FILE_DIRECTIVE_RE = re.compile(rb'(?m)^[ \t]*\.file[ \t]+[0-9]+[ \t]+"((?:[^"\\\n]|\\.)*)"')
+
+
+def normalize_line_markers(preprocessed: bytes) -> bytes:
+    """Spell the file name of every cpp line marker without `.`/`..` steps.
+
+    cc1 copies these names into the assembly's `.file` directives, which are
+    debug information only: ASPSX writes them to the object's debug records,
+    and PSYLINK sends those to the .SYM file, never into a linked image. A
+    fragment a unit wrapper reaches through `#include "../../game/x.c"` would
+    otherwise be named `src/units/game/../../game/x.c`; the normalized
+    `src/game/x.c` keeps the names short (see ASPSX_FILE_NAME_LIMIT). Every
+    other byte of the preprocessed text stays as cpp wrote it.
+    """
+    def normal(match: re.Match[bytes]) -> bytes:
+        name = match.group(2)
+        if not name:
+            return match.group(0)
+        spelled = posixpath.normpath(name.decode('latin-1')).encode('latin-1')
+        return match.group(1) + spelled + match.group(3)
+
+    return LINE_MARKER_RE.sub(normal, preprocessed)
+
+
+def single_file_number(assembly: bytes) -> bytes:
+    """Give every `.file`/`.loc` directive file number 1, as Sony's CC1PSX does.
+
+    The native cc1psx ports number each source file they enter (a header
+    holding a function body, an included fragment: 2, 3, ...); ASPSX 2.21
+    rejects every number but 1 ("Errors during pass 1"). A new `.file 1`
+    directive at each switch still names the file, so ASPSX records the same
+    debug names: probed, the renumbered cc1psx-260r object of a wrapper with
+    nested fragments is byte-identical to DOS CC1PSX 2.60's. Debug
+    directives never change code, data or relocations.
+    """
+    return re.sub(rb'(?m)^(\s*\.(?:file|loc)\s+)\d+', rb'\g<1>1', assembly)
+
+
+# ASPSX 2.21 records each `.file` name in the object's debug records as the DOS
+# canonical path `C:\NAME` (upper case, backslashes, `.`/`..` resolved, a
+# leading `/` dropped) behind a one-byte length. Probed 2026-12-01 under
+# DOSBox-X with names of 20..1000 characters (kf3-decomp layout stage 1):
+# up to 94 canonical characters (97 recorded bytes) the object's code, data,
+# relocations, symbols and function records equal a short-name control; from
+# 95 the length byte still counts the whole name but only 97 bytes of it are
+# copied (the rest is NUL and stale buffer), so the object is malformed
+# (lnk.read rejects it); from 253 the length byte wraps; from about 700 ASPSX
+# crashes with a DOS extender register dump and writes no object. It never
+# hangs. Both KF3 compilers (DOS CC1PSX 2.60 and the native cc1psx-260r) write
+# the full marker name into a `.file` directive at the start and before every
+# function whose file differs from the previous one (a unit source, a
+# fragment, or a header holding a function body), never a basename, so every
+# name that reaches the assembly is bounded in full.
+ASPSX_FILE_NAME_LIMIT = 94
+
+
+def aspsx_file_name(name: str) -> str:
+    """The part of a `.file` name ASPSX 2.21 records after `C:\\` (its canonical path)."""
+    return posixpath.normpath(name.replace('\\', '/')).lstrip('/')
+
+
+def check_file_names(assembly: bytes) -> None:
+    """Refuse an assembly naming a file ASPSX cannot record (ASPSX_FILE_NAME_LIMIT)."""
+    for match in FILE_DIRECTIVE_RE.finditer(assembly):
+        name = match.group(1).decode('latin-1')
+        recorded = aspsx_file_name(name)
+        if len(recorded) > ASPSX_FILE_NAME_LIMIT:
+            raise ValueError(f'{name}: {len(recorded)} characters; ASPSX {ASPSX_VERSION} records '
+                             f'at most {ASPSX_FILE_NAME_LIMIT} per file name (shorten the path '
+                             'or build from a shallower directory)')
+
+
+def preprocessor_command(source: Path, *, compiler: str, include_dirs: tuple[Path, ...],
+                         defines: tuple[str, ...] = (), cwd: Path | None = None) -> list[str]:
+    """The cpp invocation for one C source (`kf layout` preprocesses the same way)."""
+    cpp = C_COMPILERS[compiler][0]
+    includes = [argument for path in include_dirs for argument in ('-I', str(Path(path).resolve()))]
+    driver = SONY_DRIVER_DEFINES if compiler in ('gcc260-sony', 'gcc260r-native') else ()
+    # The name becomes the assembly's `.file`; long names break ASPSX
+    # (ASPSX_FILE_NAME_LIMIT), so a checkout-relative spelling keeps deep
+    # worktrees buildable.
+    return [cpp, '-lang-c', '-undef', '-nostdinc', *includes,
+            *(f'-D{value}' for value in (*driver, *defines)),
+            os.path.relpath(Path(source).resolve(), cwd if cwd is not None else Path.cwd())]
+
+
 def compile_c(source: Path, root: Path, stem: str, *, compiler: str,
               optimization: str, small_data: int, include_dirs: tuple[Path, ...],
               cc1_flags: tuple[str, ...] = (), defines: tuple[str, ...] = (),
               cc1_override: Path | None = None,
               environment: dict[str, str] | None = None, run=run_command) -> dict:
-    cpp, cc1 = C_COMPILERS[compiler]
+    cc1 = C_COMPILERS[compiler][1]
     preprocessed, assembly = root / (stem + '.I'), root / (stem + '.S')
-    includes = [argument for path in include_dirs for argument in ('-I', str(path.resolve()))]
-    # The name becomes the assembly's `.file`; older ASPSX builds hang on long
-    # ones, so a checkout-relative spelling keeps deep worktrees buildable.
-    driver = SONY_DRIVER_DEFINES if compiler in ('gcc260-sony', 'gcc260r-native') else ()
-    cpp_command = [cpp, '-lang-c', '-undef', '-nostdinc', *includes,
-                   *(f'-D{value}' for value in (*driver, *defines)),
-                   os.path.relpath(source.resolve())]
-    preprocessed.write_bytes(run(cpp_command))
+    cpp_command = preprocessor_command(source, compiler=compiler, include_dirs=include_dirs,
+                                       defines=defines)
+    preprocessed.write_bytes(normalize_line_markers(run(cpp_command)))
     cc1_command = [str(cc1_override) if cc1_override else cc1, '-quiet', '-g', f'-{optimization}',
                    f'-G{small_data}', *cc1_flags, str(preprocessed), '-o', str(assembly)]
     probe = {}
@@ -170,6 +255,8 @@ def compile_c(source: Path, root: Path, stem: str, *, compiler: str,
         cc1_command = dos_command
     else:
         run(cc1_command, environment=environment)
+    assembly.write_bytes(single_file_number(assembly.read_bytes()))
+    check_file_names(assembly.read_bytes())
     dos_text(assembly)
     gte = uses_gte_inline(assembly.read_bytes())
     return {'object': stem + '.OBJ', 'assembly': stem + '.S', 'log': stem + '.TXT',

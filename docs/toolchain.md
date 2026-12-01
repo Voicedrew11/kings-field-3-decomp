@@ -192,6 +192,22 @@ objects never reach DMPSX.
 Debug metadata is enabled in the compiler and assembler so private symbols
 remain inspectable. It does not reach the linked executable.
 
+Debug file names: both compilers turn cpp's line markers into `.file`
+directives naming the full marker path (never a basename) at the start and
+before every function whose file differs from the previous one: the unit
+source, an included fragment, or a header holding a function body. Sony's
+CC1PSX numbers every directive 1; `cc1psx-260r` counts up (2, 3, ...), which
+ASPSX 2.21 rejects, so `compile_c` renumbers its `.file`/`.loc` to 1 (the
+object then equals CC1PSX's). ASPSX records each name as the DOS canonical
+path `C:\NAME` (upper case, `..` resolved) behind a one-byte length, in debug
+records PSYLINK sends to the `.SYM` file only. Probed with 20-1000 character
+names: up to 94 canonical characters the code, data and relocations equal a
+short-name control; from 95 the object is malformed (the length counts the
+whole name, but only 97 bytes are copied), from 253 the length wraps, and from
+about 700 ASPSX crashes without writing an object. It never hangs (the old
+hang was ASPSX 1.07). `compile_c` spells marker names without `./..` steps
+and refuses longer names (`ASPSX_FILE_NAME_LIMIT` in `scripts/psxbuild/sdk.py`).
+
 | Environment variable | Content |
 | --- | --- |
 | `PSYQ_CC1PSX` | the floppy's `CC1PSX.EXE` |

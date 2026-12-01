@@ -125,6 +125,7 @@ def _source_data_sizes(preprocessed: Path, names: tuple[str, ...],
     """
     from scripts.kf.lnk import read
     from scripts.kf.sdk import assemble_many
+    from scripts.psxbuild.sdk import single_file_number
 
     content = preprocessed.read_bytes()
     marker = '__kf_source_data_sizes'
@@ -139,8 +140,7 @@ def _source_data_sizes(preprocessed: Path, names: tuple[str, ...],
     # The native cc1psx port numbers the `.file`/`.loc` of each source it
     # enters (an included `.inc` fragment is file 2); ASPSX accepts only the
     # DOS CC1PSX's single file number. Debug directives do not affect the table.
-    assembly.write_bytes(re.sub(rb'(?m)^(\s*\.(?:file|loc)\s+)\d+', rb'\g<1>1',
-                                assembly.read_bytes()))
+    assembly.write_bytes(single_file_number(assembly.read_bytes()))
     obj = read(assemble_many(scratch, ('UNIT', 'SIZES'), small_data)['SIZES'])
     symbols = [symbol for symbol in obj.symbols.values() if symbol.name == marker]
     if len(symbols) != 1 or symbols[0].section is None or symbols[0].common:
