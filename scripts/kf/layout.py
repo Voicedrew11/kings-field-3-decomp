@@ -78,6 +78,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from scripts.kf.fragments import fragment_include, quoted_include
 from scripts.kf.model import (
     ADDRESS_AT_RE,
     C_ONLY_GUARD_RE,
@@ -93,34 +94,6 @@ from scripts.kf.retail import image_key
 from scripts.psxbuild.sdk import preprocessor_command
 
 DEFAULT_SNAPSHOT = Path("build/layout/snapshot")
-
-# --------------------------------------------------------------------------
-# Quoted includes
-# --------------------------------------------------------------------------
-# TODO(layout stage 1 merge): replace this block with
-# `from scripts.kf.fragments import fragment_include` once the model/manifest
-# part (scripts/kf/fragments.py, the one cpp include rule) is merged; the
-# regex and both functions are copies of Shadow Tower's fragments.py.
-
-# A quoted #include line as cpp reads it: after the name only blanks and
-# comments may follow (`/* ... */`, `//`, or a block comment continued on the
-# next line); cpp rejects any other trailing text.
-_QUOTED_INCLUDE_LINE_RE = re.compile(
-    r'^\s*#\s*include\s+"([^"\n]+)"\s*(?:/\*.*?\*/\s*)*(?:(?://|/\*).*)?$')
-_FRAGMENT_SUFFIXES = (".c", ".inc")
-
-
-def quoted_include(line: str) -> str | None:
-    """The name a quoted ``#include`` line includes, or None."""
-    match = _QUOTED_INCLUDE_LINE_RE.match(line)
-    return match[1] if match else None
-
-
-def fragment_include(line: str) -> str | None:
-    """The name a quoted ``#include`` of a fragment (``.c``/``.inc``) includes,
-    or None for any other line (headers included)."""
-    name = quoted_include(line)
-    return name if name is not None and name.endswith(_FRAGMENT_SUFFIXES) else None
 
 # --------------------------------------------------------------------------
 # Token normalization
