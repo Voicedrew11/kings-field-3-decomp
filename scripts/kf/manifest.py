@@ -47,7 +47,6 @@ PENDING_SPLIT_UNITS = frozenset({
     "game.view",
     "game.display",
     "game.map_object",
-    "game.actor_runtime",
     "game.effect_runtime",
     "game.event_pose_interpolate",
 })
