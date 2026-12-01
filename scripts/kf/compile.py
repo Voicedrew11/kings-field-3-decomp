@@ -138,7 +138,7 @@ def _source_data_sizes(preprocessed: Path, names: tuple[str, ...],
     source.write_bytes(content + declaration.encode())
     _run([*compiler_arguments, str(source), '-o', str(assembly)])
     # The native cc1psx port numbers the `.file`/`.loc` of each source it
-    # enters (an included `.inc` fragment is file 2); ASPSX accepts only the
+    # enters (an included fragment is file 2); ASPSX accepts only the
     # DOS CC1PSX's single file number. Debug directives do not affect the table.
     assembly.write_bytes(single_file_number(assembly.read_bytes()))
     obj = read(assemble_many(scratch, ('UNIT', 'SIZES'), small_data)['SIZES'])
