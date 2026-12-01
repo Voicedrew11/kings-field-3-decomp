@@ -2,7 +2,7 @@
 #define GAME_MENU_H
 
 /*
- * GAME.EXE in-game menus (src/game/menu_root.c, WIP names): the pause screen,
+ * GAME.EXE in-game menus (src/units/game/menu_root.c, WIP names): the pause screen,
  * the menu's button page and the pages it opens. The helpers the pages call
  * (frame begin/present, text, windows, list input) lie past band E and are
  * declared from their call sites only.

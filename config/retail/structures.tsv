@@ -13,7 +13,7 @@ CdImageRequest	0xc	supported	asm;cd_request_service_stream/cd_archive_read_chunk
 CdRequest	0x2c	supported	asm;cd_request_advance 0x2c stride;CD event handlers and band A sound accesses	WIP (game-c)
 CdRequestUnion	0xc	supported	asm;sound and image requests share CdRequest+0x4..0xf	WIP (game-c)
 CdSoundRequest	0xc	supported	asm;band A sound accesses at CdRequest+0x4..0xf	WIP (game-c)
-CdState	0x4c0	supported	asm;src/game/cd_memory.c game.cd_memory (cd_initialize base+0x20 requests, cd_request_enqueue write == &requests[24])	WIP (game-c)
+CdState	0x4c0	supported	asm;src/game/cd/cd.c game.cd_memory (cd_initialize base+0x20 requests, cd_request_enqueue write == &requests[24])	WIP (game-c)
 ColorSum	0x8	supported	asm;render_accumulated_color_overlay_additive/accumulate_color_overlay/set_accumulated_color_overlay (8-byte stride, 2 entries)	WIP field names; untouched ranges opaque
 ConversationRecord	0x6	supported	asm;conversation_records_initialize/conversation_record_mark_page 6-byte stride at conversation_records+0xc0	WIP (game-i)
 ConversationRecords	0xda0	supported	asm;conversation_records_initialize relates the three parts to one base (+0xc0, +0x1e0); card_payload_capture_game_state/card_payload_restore_game_state copy 0x3c0 bytes from +0x1e0 with word-aligned block moves; WIP extent up to actor_animation_shift_target	WIP (game-i)
@@ -32,7 +32,7 @@ EventState	0x5144	supported	asm;game loop word-count clear;band D player_recalcu
 FdatHandlers	0x80	supported	asm;asset_status.handlers / FdatHeader +0x4: 32 handler words (callback_default_table, the FDAT module tables);GAME indirect_sites.tsv slot loads	types (ty1)
 FdatHeader	0x88	supported	retail FDAT module bytes 0x0..0x88 (id, 32 handler words, id+0x20);15 modules relink byte-identically	WIP (fdat)
 GraphicsRuntime	0x178a8	supported	asm;game loop clears 0x5e2a words;game-b field accesses (one CSE base across members);resource_mark_area_models_reclaimable pointer table at +0x1015c	WIP: render work area; only the fields bands B and D touch are named
-HeapBlock	0xc	supported	asm;src/game/cd_memory.c 12-byte block header (data - 12 accessors)	WIP (game-c)
+HeapBlock	0xc	supported	asm;src/game/core/memory.c 12-byte block header (data - 12 accessors)	WIP (game-c)
 LightRecord	0x6c	supported	asm;light_reset_records/light_refresh_record_rotations/light_interpolate_records 108-byte stride at GraphicsRuntime+0x15da8;render_map_cell_object field reads	WIP (game-h)
 LightSourceRecord	0x30	supported	asm;light_reset_records 48-byte stride source records at light_default_records;light_interpolate_color_and_fog builds one on the stack	WIP (game-h)
 MagicRecord	0x18	supported	asm;player_learn_element_magic/player_set_primary_magic_shortcut_id 24-byte stride at effect_status;game-e menu_collect_available_magic_rows u16 at +0x16	WIP (game-d)

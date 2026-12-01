@@ -2,7 +2,7 @@
 #define GAME_MAP_OBJECT_H
 
 /*
- * GAME.EXE MapObject records (src/game/map_object.c, WIP): the 396 records of
+ * GAME.EXE MapObject records (src/units/game/map_object.c, WIP): the 396 records of
  * map_objects_slots.objects and their MapObjectDef table.
  */
 #include <kf/lib/types.h>

@@ -116,13 +116,13 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.cd_memory"
 image = "GAME.EXE"
-source = "src/game/cd_memory.c"
+source = "src/units/game/cd_memory.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.menu_root"
 image = "GAME.EXE"
-source = "src/game/menu_root.c"
+source = "src/units/game/menu_root.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -134,7 +134,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.player_runtime"
 image = "GAME.EXE"
-source = "src/game/player_runtime.c"
+source = "src/units/game/player_runtime.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -146,13 +146,13 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.view"
 image = "GAME.EXE"
-source = "src/game/view.c"
+source = "src/units/game/view.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.display"
 image = "GAME.EXE"
-source = "src/game/display.c"
+source = "src/units/game/display.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -164,19 +164,19 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.map_object"
 image = "GAME.EXE"
-source = "src/game/map_object.c"
+source = "src/units/game/map_object.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.actor_runtime"
 image = "GAME.EXE"
-source = "src/game/actor_runtime.c"
+source = "src/units/game/actor_runtime.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.effect_runtime"
 image = "GAME.EXE"
-source = "src/game/effect_runtime.c"
+source = "src/units/game/effect_runtime.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -188,7 +188,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.event_pose_interpolate"
 image = "GAME.EXE"
-source = "src/game/event_pose_interpolate.c"
+source = "src/units/game/event_pose_interpolate.c"
 profile = "gcc260r-o2-g8"
 
 # The save serialisers reach the menu's .sdata cursors through lui/low pairs.

@@ -2,7 +2,7 @@
 #define GAME_EFFECT_H
 
 /*
- * GAME.EXE Effect records (src/game/effect_runtime.c, WIP names): the 128
+ * GAME.EXE Effect records (src/units/game/effect_runtime.c, WIP names): the 128
  * records of effect_status.objects, made by effect_construct_record from a kind
  * that indexes the MagicRecord records at the start of effect_status, then
  * moved, tested for hits and drawn. effect_status.current names the record
