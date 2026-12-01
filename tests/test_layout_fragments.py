@@ -159,15 +159,11 @@ class FragmentRuleTests(unittest.TestCase):
 
     def test_path_length_limit_comes_from_the_assembler_probe(self) -> None:
         paths = ['src/game/a.c', 'src/maps/059_first_level_of_the_royal_cemetery/map.c']
-        with mock.patch.object(manifest_module, "_max_source_path", return_value=None):
-            _check_path_lengths(paths)
+        _check_path_lengths(paths)
         with mock.patch.object(manifest_module, "_max_source_path", return_value=40), \
                 self.assertRaisesRegex(ValueError, "40-character .*royal_cemetery"):
             _check_path_lengths(paths)
 
-    # TODO(layout stage 1 merge): unconditional once sdk.py records the limit.
-    @unittest.skipUnless(hasattr(sdk, "ASPSX_FILE_NAME_LIMIT"),
-                         "scripts.psxbuild.sdk has no ASPSX_FILE_NAME_LIMIT yet")
     def test_path_length_lint_uses_the_assembler_limit(self) -> None:
         # The lint reads scripts.psxbuild.sdk's probed limit, unmocked.
         limit = sdk.ASPSX_FILE_NAME_LIMIT

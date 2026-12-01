@@ -56,19 +56,16 @@ PENDING_SPLIT_UNITS = frozenset({
 PENDING_WRAPPER_IMAGE_PREFIX = "FDAT_"
 
 
-def _max_source_path() -> int | None:
+def _max_source_path() -> int:
     """Longest repo-relative source/fragment path the pinned assembler takes.
 
     The compiler writes each file's (normalized) path into the assembly it
-    hands ASPSX; KF2's ASPSX 1.07 hung on long names. scripts.psxbuild.sdk
-    records the limit the ASPSX 2.21 probe finds as ASPSX_FILE_NAME_LIMIT.
-    TODO(layout stage 1 merge): read through getattr (None switches the lint
-    off) only until that constant lands; then import it directly.
+    hands ASPSX; KF2's ASPSX 1.07 hung on long names. The ASPSX 2.21 probe
+    found the limit scripts.psxbuild.sdk records as ASPSX_FILE_NAME_LIMIT.
     """
-    from scripts.psxbuild import sdk
+    from scripts.psxbuild.sdk import ASPSX_FILE_NAME_LIMIT
 
-    limit = getattr(sdk, "ASPSX_FILE_NAME_LIMIT", None)
-    return int(limit) if limit is not None else None
+    return ASPSX_FILE_NAME_LIMIT
 
 
 @dataclass(frozen=True)
@@ -503,8 +500,6 @@ def _check_wrapper_path(path: Path, name: str, image: str, source: Path, *,
 
 def _check_path_lengths(paths: list[str]) -> None:
     limit = _max_source_path()
-    if limit is None:
-        return
     long = [item for item in paths if len(item) > limit]
     if long:
         raise ValueError(f"source paths longer than the assembler's {limit}-character file "
