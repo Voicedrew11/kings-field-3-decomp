@@ -5,6 +5,7 @@
  * (SaveData, game/card.h) and card_payload_restore_game_state copies it back.
  * Every global is reached through lui/low pairs, the menu's .sdata cursors
  * included, so the unit is -G0.
+ * Part of GAME.EXE object game.card_payload (src/units/game/card_payload.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>

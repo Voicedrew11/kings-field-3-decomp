@@ -3,6 +3,7 @@
  * ConversationRecord records and their runs of slot bytes from the copied
  * ConversationSource table, marking a slot used, and the searches and counts
  * over the runs. movie_play_stream (the in-game movie player) follows.
+ * Part of GAME.EXE object game.conversation_record (src/units/game/conversation_record.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>

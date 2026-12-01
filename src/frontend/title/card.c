@@ -2,6 +2,7 @@
  * OPEN.EXE's memory card checks, in the shape of Sony's memory card sample:
  * four BIOS card events, a test that slot 1 holds a usable card, and a scan
  * that counts King's Field saves (BASLUS-00255 plus a save number).
+ * Part of OPEN.EXE object open.card (src/units/open/card.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -9,15 +10,12 @@
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
 #include <psyq/convert.h>
-#include "open.h"
+#include "../../open/open.h"
 
 #define SAVE_SLOTS 15
 
 static int card_wait_event(void);
 static void card_clear_events(void);
-
-RODATA(0x8001108c, 0x1a)
-SDATA(0x80040428, 0xb)
 
 /* The product code every save file name starts with. */
 DATA(0x8002c1bc, 0xd, ".data")

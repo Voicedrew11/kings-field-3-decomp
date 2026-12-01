@@ -4,6 +4,7 @@
  * through CD read requests. It references no small data, so -G8 and -G0 compile
  * it alike; the CD request pointers it reads are members of the CD state
  * aggregate (game/cd.h), reached absolutely either way.
+ * Part of GAME.EXE object game.audio_runtime (src/units/game/audio_runtime.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>

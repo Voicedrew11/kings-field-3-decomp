@@ -4,13 +4,14 @@
  * Sony's movie playback sample (DECENV, strSetDefDecEnv, strInit,
  * strCallback, strNextVlc, strNext, strSync, strKickCD), with a 16-bit
  * image, one slice buffer and a letterboxed first movie.
+ * Part of END.EXE object end.movie (src/units/end/movie.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
 #include <psyq/sdk.h>
 #include <psyq/audio.h>
 #include <psyq/press.h>
-#include "end.h"
+#include "../../end/end.h"
 
 /* Polling bound of the stream waits. */
 #define WAIT_TIME 0x800000
@@ -24,8 +25,6 @@ static int strNextVlc(void);
 static u_long *strNext(DECENV *dec);
 static void strSync(DECENV *dec);
 static void strKickCD(CdlLOC *loc);
-
-RODATA(0x80011000, 0x48)
 
 /*
  * Nothing reads or writes these two words. They are the image's whole

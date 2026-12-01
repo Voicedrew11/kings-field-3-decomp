@@ -5,6 +5,7 @@
  * the exit word, then shuts down and tells PSX.EXE which program comes next.
  * Its unit is -G8: the loop's exit word is $gp-relative and the clear RECT is
  * an .sdata literal.
+ * Part of GAME.EXE object game.main (src/units/game/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -45,8 +46,6 @@
 #define EXIT_ENDING_A 3
 #define EXIT_ENDING_B 4
 
-
-SDATA(0x8009c214, 0x8)
 
 /* Read by the game loop; other modules set it to end the game. */
 DATA(0x8009c3f8, 0x4, ".sbss")

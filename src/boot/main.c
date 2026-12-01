@@ -3,6 +3,7 @@
  * from the disc, starting with index 0 (OPEN.EXE), and after each one returns
  * reads the next index from the byte at 0x800102f0. Which program writes
  * that byte, and what reads the byte at 0x800102f8, is not yet traced.
+ * Part of PSX.EXE object psx.main (src/units/psx/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -16,8 +17,6 @@
  */
 #define NEXT_PROGRAM_BYTE ((u8 *)0x800102f0)
 #define MAILBOX_BYTE_8 ((u8 *)0x800102f8)
-
-RODATA(0x80010000, 0x35)
 
 /* GCC 2.6.0 emits the literals in reverse, so .rdata holds END, GAME, OPEN. */
 DATA(0x8001024c, 0xc, ".data")

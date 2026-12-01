@@ -4,6 +4,7 @@
  * a block copy of cells to a turned destination. Callers: the MapObject set-up
  * map_object_initialize_from_placements and the big switch
  * map_object_update_actions.
+ * Part of GAME.EXE object game.map_cell_pattern_place (src/units/game/map_cell_pattern_place.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>

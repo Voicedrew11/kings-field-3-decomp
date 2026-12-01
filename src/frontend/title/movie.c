@@ -3,13 +3,14 @@
  * last frame or until a button is pressed, fading the CD audio in and out,
  * then restores the 640-wide title display. The str* functions are END.EXE's
  * (src/end/movie.c) Sony movie-sample player, bar the CdRead2 mode.
+ * Part of OPEN.EXE object open.movie (src/units/open/movie.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
 #include <psyq/sdk.h>
 #include <psyq/audio.h>
 #include <psyq/press.h>
-#include "open.h"
+#include "../../open/open.h"
 
 /* Polling bound of the stream waits. */
 #define WAIT_TIME 0x800000
@@ -30,8 +31,6 @@ static int strNextVlc(void);
 static u_long *strNext(DECENV *dec);
 static void strSync(DECENV *dec);
 static void strKickCD(CdlLOC *loc);
-
-RODATA(0x80011014, 0x78)
 
 /* Nothing reads or writes these two words. */
 DATA(0x80040420, 0x4, ".sdata")

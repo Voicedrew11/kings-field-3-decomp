@@ -7,6 +7,7 @@
  * attract movies. The choice goes to 0x800102fa, a new game plays the
  * intro movie, and OPEN returns to PSX.EXE with 1 (GAME.EXE) as the next
  * program.
+ * Part of OPEN.EXE object open.main (src/units/open/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -14,7 +15,7 @@
 #include <psyq/audio.h>
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
-#include "open.h"
+#include "../../open/open.h"
 
 /* PSX.EXE's next-program byte and the mailbox bytes after it (see src/psx/main.c). */
 #define NEXT_PROGRAM_BYTE ((u8 *)0x800102f0)
@@ -50,9 +51,6 @@ static void add_sprite(int depth);
 static int load_file(u_long *addr, char *name);
 static void load_tims(u_long *addr);
 static void play_sound(short vab, short prog, short tone, short note, short voll, short volr);
-
-RODATA(0x80011000, 0x13)
-SDATA(0x80040414, 0xb)
 
 DATA(0x800403f4, 0x4, ".sdata")
 u8 *next_program = NEXT_PROGRAM_BYTE;

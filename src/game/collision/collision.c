@@ -5,6 +5,7 @@
  * edge between the two is not proven). They pick the map cell, run the
  * interpreter and the record searches, and leave their results in map_world
  * (+0x12000..+0x12050).
+ * Part of GAME.EXE object game.collision (src/units/game/collision.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -16,8 +17,6 @@
 #include <game/actor.h>
 #include <game/collision.h>
 #include <game/map_object.h>
-
-RODATA(0x80011b0c, 0xc4)
 
 /*
  * Runs the collision shape records of the map cell layer in collision_layer for a

@@ -3,6 +3,7 @@
  * movies (src/end/movie.c) and stops, leaving 0 (OPEN.EXE) in PSX.EXE's
  * next-program byte. When the byte after it holds 2, two more movies and a
  * one-second pause come before the last one.
+ * Part of END.EXE object end.main (src/units/end/main.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -10,7 +11,7 @@
 #include <psyq/audio.h>
 #include <psyq/kernel.h>
 #include <psyq/libc.h>
-#include "end.h"
+#include "../../end/end.h"
 
 /*
  * PSX.EXE's next-program byte and the mailbox byte at 0x800102f8 that

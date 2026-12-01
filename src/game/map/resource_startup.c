@@ -9,8 +9,9 @@
  * module, map, objects, image, sequence), whose CD requests complete through
  * the five callbacks before it. Its unit is -G8: the handler-table pointer is a
  * $gp-relative .sbss word, while the FDAT window base is reached absolutely
- * (declared without a size here). The RODATA claim holds the COM names and
- * resource_advance_transition's jump table.
+ * (declared without a size here). The wrapper's RODATA claim holds the COM
+ * names and resource_advance_transition's jump table.
+ * Part of GAME.EXE object game.resource_startup (src/units/game/resource_startup.c).
  */
 /* The area step is volatile only here (see game/data.h). */
 #define GAME_SCENE_MODULE
@@ -44,8 +45,6 @@
 #define SHIFT_NONE 0x7f
 /* step while a CD request is outstanding; its callback sets the next one. */
 #define STEP_WAIT 0xf0
-
-RODATA(0x80011000, 0x8c)
 
 DATA(0x8009c3fc, 0x4, ".sbss")
 u32 fdat_window_handlers;

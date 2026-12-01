@@ -56,61 +56,61 @@ cc1_flags = []
 [[unit]]
 unit = "psx.main"
 image = "PSX.EXE"
-source = "src/psx/main.c"
+source = "src/units/psx/main.c"
 profile = "gcc260-o2-g8"
 
 [[unit]]
 unit = "end.main"
 image = "END.EXE"
-source = "src/end/main.c"
+source = "src/units/end/main.c"
 profile = "gcc260-o2-g8"
 
 [[unit]]
 unit = "end.movie"
 image = "END.EXE"
-source = "src/end/movie.c"
+source = "src/units/end/movie.c"
 profile = "gcc260-o2-g8"
 
 [[unit]]
 unit = "open.main"
 image = "OPEN.EXE"
-source = "src/open/main.c"
+source = "src/units/open/main.c"
 profile = "gcc260-o2-g8"
 
 [[unit]]
 unit = "open.movie"
 image = "OPEN.EXE"
-source = "src/open/movie.c"
+source = "src/units/open/movie.c"
 profile = "gcc260-o2-g8"
 
 [[unit]]
 unit = "open.card"
 image = "OPEN.EXE"
-source = "src/open/card.c"
+source = "src/units/open/card.c"
 profile = "gcc260-o2-g8"
 
 [[unit]]
 unit = "game.main"
 image = "GAME.EXE"
-source = "src/game/main.c"
+source = "src/units/game/main.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.audio_runtime"
 image = "GAME.EXE"
-source = "src/game/audio_runtime.c"
+source = "src/units/game/audio_runtime.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.matrix_rotation"
 image = "GAME.EXE"
-source = "src/game/matrix_rotation.c"
+source = "src/units/game/matrix_rotation.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.resource_startup"
 image = "GAME.EXE"
-source = "src/game/resource_startup.c"
+source = "src/units/game/resource_startup.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -128,7 +128,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.memory_card_events"
 image = "GAME.EXE"
-source = "src/game/memory_card_events.c"
+source = "src/units/game/memory_card_events.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -140,7 +140,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.collision"
 image = "GAME.EXE"
-source = "src/game/collision.c"
+source = "src/units/game/collision.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -158,7 +158,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.map_cell_pattern_place"
 image = "GAME.EXE"
-source = "src/game/map_cell_pattern_place.c"
+source = "src/units/game/map_cell_pattern_place.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -182,7 +182,7 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.audio_sound_wrappers"
 image = "GAME.EXE"
-source = "src/game/audio_sound_wrappers.c"
+source = "src/units/game/audio_sound_wrappers.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
@@ -195,25 +195,25 @@ profile = "gcc260r-o2-g8"
 [[unit]]
 unit = "game.card_payload"
 image = "GAME.EXE"
-source = "src/game/card_payload.c"
+source = "src/units/game/card_payload.c"
 profile = "gcc260r-o2-g0"
 
 [[unit]]
 unit = "game.conversation_record"
 image = "GAME.EXE"
-source = "src/game/conversation_record.c"
+source = "src/units/game/conversation_record.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.movie"
 image = "GAME.EXE"
-source = "src/game/movie.c"
+source = "src/units/game/movie.c"
 profile = "gcc260r-o2-g8"
 
 [[unit]]
 unit = "game.movie_play"
 image = "GAME.EXE"
-source = "src/game/movie_play.c"
+source = "src/units/game/movie_play.c"
 profile = "gcc260r-o2-g8"
 
 # FDAT.T area modules: one source per module, -G0 (no module uses $gp; the

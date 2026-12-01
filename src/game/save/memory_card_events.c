@@ -3,6 +3,7 @@
  * Sony's memory card sample that OPEN.EXE's card checks also follow: four BIOS
  * card events, a test that slot 1 holds a usable card, the save list, reading a
  * save's experience and level back from its title, loading and saving.
+ * Part of GAME.EXE object game.memory_card_events (src/units/game/memory_card_events.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -24,9 +25,6 @@
 #define SJIS_DIGIT_LEAD 0x82
 #define SJIS_DIGIT_ZERO 0x4f
 #define SJIS_SPACE 0x4081
-
-RODATA(0x8001173c, 0x22)
-SDATA(0x8009c2c4, 0xb)
 
 /* The product code every save file name starts with. */
 DATA(0x80081818, 0xd, ".data")

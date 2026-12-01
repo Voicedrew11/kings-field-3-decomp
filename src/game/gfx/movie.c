@@ -7,6 +7,7 @@
  * precedes it. movie_update_state steps the movie state; its jump table is this
  * unit's .rdata (after movie_play_stream's file names, so the TU starts at or
  * before it).
+ * Part of GAME.EXE object game.movie (src/units/game/movie.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
@@ -23,8 +24,6 @@
 #include <game/player.h>
 #include <game/memory.h>
 #include <game/cd.h>
-
-RODATA(0x80013680, 0x64)
 
 /* Polling bound of the stream waits. */
 #define WAIT_TIME 0x800000

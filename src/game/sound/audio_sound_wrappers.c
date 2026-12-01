@@ -4,6 +4,7 @@
  * pair at the head of its next file, event_pose_interpolate.c, but nothing in
  * this game's bytes places them, so they stay at this file's end, like
  * 0x8001765c and 0x8001a62c).
+ * Part of GAME.EXE object game.audio_sound_wrappers (src/units/game/audio_sound_wrappers.c).
  */
 #include <kf/lib/address.h>
 #include <kf/lib/types.h>
