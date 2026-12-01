@@ -4,6 +4,7 @@ import re
 import json
 
 from scripts.kf.clean_lexer import resolve_conditionals, rewrite_calls, strip_comments, tidy, tokens
+from scripts.kf.fragments import fragment_include
 
 
 def replace(text, old, new, count=1):
@@ -81,11 +82,25 @@ def prepare(name, text):
     return text
 
 
+def cpp_fragment_includes(text):
+    """Respell quoted includes of `.c` fragments as `.cpp`.
+
+    The C++ export renames every `.c` file, the fragments a unit source
+    includes as well as the unit sources, so their includers must follow.
+    """
+    lines = text.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        name = fragment_include(line)
+        if name is not None and name.endswith('.c'):
+            lines[index] = line.replace(f'"{name}"', f'"{name[:-2]}.cpp"', 1)
+    return ''.join(lines)
+
+
 def modernize(files, output):
     rules, support = enum_support(files['include/kf/lib/enum.h'].decode())
     for name in list(output):
         if name.endswith(('.c', '.h', '.inc')):
-            text = clean_cpp(prepare(name, files[name].decode()), rules)
+            text = cpp_fragment_includes(clean_cpp(prepare(name, files[name].decode()), rules))
             # Psy-Q 3.0's LIBGPU.H prototypes AddPrim, DrawOTag and SetSemiTrans;
             # only MEMORY.H and MALLOC.H still carry K&R declarations.
             if name == 'vendor/include/psyq/libc.h':
