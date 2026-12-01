@@ -113,8 +113,12 @@ def parser() -> argparse.ArgumentParser:
     configure = subs.add_parser("configure", help="generate build/build.ninja")
     configure.add_argument("--retail-dir", type=Path)
 
-    clangd = subs.add_parser("clangd", help="refresh editor commands and select shared-source context")
-    clangd.add_argument("--image", choices=tuple(IMAGE_ALIASES))
+    clangd = subs.add_parser(
+        "clangd", help="refresh editor commands (unit sources and included fragments) "
+        "and select shared-source context")
+    clangd.add_argument("--image", choices=tuple(IMAGE_ALIASES),
+                        help="image whose unit supplies a shared source's or fragment's "
+                        "context (remembered; default game, the largest program)")
     clangd.add_argument("--mode", choices=("modern", "retail"))
 
     types = subs.add_parser("check-types", help="check C sources with modern scoped enum types")
@@ -309,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
             from scripts.kf.clangd import generate, selected_mode
 
             count, image = generate(image=args.image, mode=args.mode)
-            print(f"[clangd] compile_commands.json: {count} C sources; "
+            print(f"[clangd] compile_commands.json: {count} C sources and fragments; "
                   f"shared-source context: {image}; type mode: {selected_mode()}")
             return 0
         if args.command == "check-types":
