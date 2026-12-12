@@ -124,7 +124,7 @@ void area_refresh_lamp_effects_and_light(void)
     s32 t;
 
     bits = cur_evt_state.unk32[0x34] | cur_evt_state.unk32[0x35] << 8;
-    placed = map_placed_entries;
+    placed = map_placed.entries;
     for (i = 0, t = 0; i < 12; placed++, i++, bits >>= 1) {
         if (bits & 1) {
             placed->layer_mask = 2;

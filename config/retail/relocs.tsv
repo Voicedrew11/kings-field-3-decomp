@@ -445,7 +445,7 @@ GAME.EXE	0x80017aec	0x72ec	0x80017af0	mips_hi16_lo16	reachable-code	0x801b25f8	b
 GAME.EXE	0x80017af4	0x72f4	0x80017af8	mips_hi16_lo16	reachable-code	0x801b25f4	bss	cur_avatar_status	lui+sw		manual-decoded	reviewed	game-c asm review
 GAME.EXE	0x80017b64	0x7364	0x80017b68	mips_hi16_lo16	reachable-code	0x80191a74	bss	map_objects_slots	lui+addiu		manual-decoded	reviewed	game-c asm review
 GAME.EXE	0x80017bb4	0x73b4	0x80017bb8	mips_hi16_lo16	reachable-code	0x80185da8	bss	actor_status	lui+addiu		manual-decoded	reviewed	game-c asm review
-GAME.EXE	0x80017c14	0x7414	0x80017c18	mips_hi16_lo16	reachable-code	0x80182968	bss	map_placed_entries	lui+addiu		manual-decoded	reviewed	game-c asm review
+GAME.EXE	0x80017c14	0x7414	0x80017c18	mips_hi16_lo16	reachable-code	0x80182968	bss	map_placed	lui+addiu		manual-decoded	reviewed	game-c asm review
 GAME.EXE	0x80017cd8	0x74d8	0x80017cdc	mips_hi16_lo16	reachable-code	0x801b0a04	bss	sound_status	lui+lw		manual-decoded	reviewed	game-big asm review
 GAME.EXE	0x80017cec	0x74ec		mips26	reachable-code	0x80015240	load		jal		manual-decoded	reviewed	game-big asm review
 GAME.EXE	0x80017cf4	0x74f4		mips26	reachable-code	0x800182ac	load		j		manual-decoded	reviewed	game-big asm review
@@ -5612,7 +5612,7 @@ GAME.EXE	0x8003559c	0x24d9c	0x800355a0	mips_hi16_lo16	reachable-code	0x801aeaf5	
 GAME.EXE	0x800355a4	0x24da4	0x800355a8	mips_hi16_lo16	reachable-code	0x801aeaf6	bss	scene_display_sys	lui+sb		manual-decoded	reviewed	game-h asm review
 GAME.EXE	0x800355bc	0x24dbc	0x800355c0	mips_hi16_lo16	reachable-code	0x801aeb1c	bss	scene_display_sys	lui+addiu		manual-decoded	reviewed	game-h asm review
 GAME.EXE	0x800355e4	0x24de4	0x800355e8	mips_hi16_lo16	reachable-code	0x801aeafa	bss	scene_display_sys	lui+sb		manual-decoded	reviewed	game-h asm review
-GAME.EXE	0x800355ec	0x24dec	0x800355f0	mips_hi16_lo16	reachable-code	0x80182964	bss		lui+sw		manual-decoded	reviewed	game-h asm review
+GAME.EXE	0x800355ec	0x24dec	0x800355f0	mips_hi16_lo16	reachable-code	0x80182964	bss	map_placed	lui+sw		manual-decoded	reviewed	game-h asm review
 GAME.EXE	0x800355f4	0x24df4		mips26	reachable-code	0x80043828	load		jal		manual-decoded	reviewed	game-h asm review
 GAME.EXE	0x80035600	0x24e00	0x80035604	mips_hi16_lo16	reachable-code	0x801aeae9	bss	scene_display_sys	lui+sb		manual-decoded	reviewed	game-h asm review
 GAME.EXE	0x8003560c	0x24e0c	0x80035610	mips_hi16_lo16	reachable-code	0x801aeaea	bss	scene_display_sys	lui+sb		manual-decoded	reviewed	game-h asm review
@@ -6202,15 +6202,15 @@ GAME.EXE	0x800417fc	0x30ffc		mips26	reachable-code	0x800418b8	load		j		manual-de
 GAME.EXE	0x8004180c	0x3100c	0x80041810	mips_hi16_lo16	reachable-code	0x801aec0c	bss	scene_display_sys	lui+addiu		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x8004185c	0x3105c		mips26	reachable-code	0x800418b8	load		j		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x800418b8	0x310b8		mips26	reachable-code	0x8003e34c	load		jal		manual-decoded	reviewed	game-gte asm review
-GAME.EXE	0x800418e4	0x310e4	0x800418e8	mips_hi16_lo16	reachable-code	0x80182968	bss	map_placed_entries	lui+addiu		manual-decoded	reviewed	game-gte asm review
+GAME.EXE	0x800418e4	0x310e4	0x800418e8	mips_hi16_lo16	reachable-code	0x80182968	bss	map_placed	lui+addiu		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x80041938	0x31138	0x8004193c	mips_hi16_lo16	reachable-code	0x8007e4c4	load		lui+addiu		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x80041978	0x31178		mips26	reachable-code	0x8003f304	load		jal		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x80041980	0x31180		mips26	reachable-code	0x800419f4	load		j		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x80041988	0x31188		mips26	reachable-code	0x80040694	load		jal		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x800419a4	0x311a4	0x800419a8	mips_hi16_lo16	reachable-code	0x801aec0c	bss	scene_display_sys	lui+addiu		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x800419ec	0x311ec		mips26	reachable-code	0x8003e34c	load		jal		manual-decoded	reviewed	game-gte asm review
-GAME.EXE	0x80041a04	0x31204	0x80041a08	mips_hi16_lo16	reachable-code	0x80182964	bss	map_placed_frame_counter	lui+lw		manual-decoded	reviewed	game-gte asm review
-GAME.EXE	0x80041a88	0x31288	0x80041a8c	mips_hi16_lo16	reachable-code	0x80182964	bss	map_placed_frame_counter	lui+addiu		manual-decoded	reviewed	game-gte asm review
+GAME.EXE	0x80041a04	0x31204	0x80041a08	mips_hi16_lo16	reachable-code	0x80182964	bss	map_placed	lui+lw		manual-decoded	reviewed	game-gte asm review
+GAME.EXE	0x80041a88	0x31288	0x80041a8c	mips_hi16_lo16	reachable-code	0x80182964	bss	map_placed	lui+addiu		manual-decoded	reviewed	game-gte asm review
 GAME.EXE	0x80041ad4	0x312d4	0x80041ad8	mips_hi16_lo16	reachable-code	0x80199170	bss	scene_display_sys	lui+lw		manual-decoded	reviewed	game-b asm review
 GAME.EXE	0x80041b00	0x31300	0x80041b04	mips_hi16_lo16	reachable-code	0x80199170	bss	scene_display_sys	lui+lw		manual-decoded	reviewed	game-b asm review
 GAME.EXE	0x80041b24	0x31324	0x80041b28	mips_hi16_lo16	reachable-code	0x801aeb18	bss	scene_display_sys	lui+addiu		manual-decoded	reviewed	game-b asm review
@@ -6452,7 +6452,7 @@ GAME.EXE	0x80043948	0x33148	0x8004394c	mips_hi16_lo16	reachable-code	0x801aab64	
 GAME.EXE	0x8004397c	0x3317c		mips26	reachable-code	0x80043894	load		jal		manual-decoded	reviewed	game-b asm review
 GAME.EXE	0x800439b0	0x331b0	0x800439b4	mips_hi16_lo16	reachable-code	0x801aab64	bss	scene_display_sys	lui+addiu		manual-decoded	reviewed	game-b asm review
 GAME.EXE	0x800439e0	0x331e0		mips26	reachable-code	0x80043a00	load		j		manual-decoded	reviewed	game-b asm review
-GAME.EXE	0x80043a18	0x33218	0x80043a1c	mips_hi16_lo16	reachable-code	0x80182968	bss	map_placed_entries	lui+addiu		manual-decoded	reviewed	game-b asm review
+GAME.EXE	0x80043a18	0x33218	0x80043a1c	mips_hi16_lo16	reachable-code	0x80182968	bss	map_placed	lui+addiu		manual-decoded	reviewed	game-b asm review
 GAME.EXE	0x80043ab8	0x332b8		mips26	reachable-code	0x80033b8c	load		jal		manual-decoded	reviewed	game-b asm review
 GAME.EXE	0x80043acc	0x332cc		mips26	reachable-code	0x800796c0	load		jal		manual-decoded	reviewed	game-b asm review
 GAME.EXE	0x80043ae8	0x332e8		mips26	reachable-code	0x80043af4	load		j		manual-decoded	reviewed	game-b asm review
@@ -13306,7 +13306,7 @@ FDAT_080.BIN	0x801e8684	0x37c	0x801e8688	mips_hi16_lo16	reachable-code	0x801b251
 FDAT_080.BIN	0x801e8698	0x390	0x801e869c	mips_hi16_lo16	reachable-code	0x801ba9e7	bss	cur_evt_state	lui+addiu		manual-decoded	reviewed	fdat asm review
 FDAT_080.BIN	0x801e86d4	0x3cc	0x801e86d8	mips_hi16_lo16	reachable-code	0x801ba9eb	bss	cur_evt_state	lui+lbu		manual-decoded	reviewed	fdat asm review
 FDAT_080.BIN	0x801e86dc	0x3d4	0x801e86e0	mips_hi16_lo16	reachable-code	0x801ba9ea	bss	cur_evt_state	lui+lbu		manual-decoded	reviewed	fdat asm review
-FDAT_080.BIN	0x801e86e4	0x3dc	0x801e86e8	mips_hi16_lo16	reachable-code	0x8018296a	bss	map_placed_entries	lui+addiu		manual-decoded	reviewed	fdat asm review
+FDAT_080.BIN	0x801e86e4	0x3dc	0x801e86e8	mips_hi16_lo16	reachable-code	0x8018296a	bss	map_placed	lui+addiu		manual-decoded	reviewed	fdat asm review
 FDAT_080.BIN	0x801e8708	0x400		mips26	reachable-code	0x801e8714	load		j		manual-decoded	reviewed	fdat asm review
 FDAT_080.BIN	0x801e8728	0x420	0x801e872c	mips_hi16_lo16	reachable-code	0x801e8bb8	load		lui+addiu		manual-decoded	reviewed	fdat asm review
 FDAT_080.BIN	0x801e8730	0x428	0x801e8734	mips_hi16_lo16	reachable-code	0x801e8be8	load		lui+addiu		manual-decoded	reviewed	fdat asm review

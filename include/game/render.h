@@ -120,9 +120,14 @@ typedef struct MapPlacedSource {
     s16 dy;
 } MapPlacedSource;
 
-/* Counter the effect code keeps ahead of the records (WIP). */
-extern s32 map_placed_frame_counter;
-extern MapPlacedEntry map_placed_entries[128];
+/* The renderer tests each entry's frame period against the same counter
+ * and increments it once after the pass. */
+typedef struct MapPlacedState {
+    s32 frame_counter;
+    MapPlacedEntry entries[128];
+} MapPlacedState;
+
+extern MapPlacedState map_placed;
 
 /* Heap the frame packet pools and the 2D quad buffer are carved from (WIP extent). */
 extern u8 ot_packet_memory[];

@@ -3300,16 +3300,6 @@ void resource_tmd_update_range(s32 file, s32 entry, s32 id, s32 count)
  * and resource_tmd_update_range/resource_vab_update_range load the missing
  * ones and release the rest. The gotos and the scale variable follow King's
  * Field II's function.
- *
- * Not exact, three differences. Retail tests case 0xe5 with a `beq` to the
- * next object and a `j` to the default case; here reorg inverts that pair
- * because the branch is predicted not taken (retail's was not, as if it
- * left an inner loop). Retail loads the constant 1 of the mark stores in
- * each case; here loop.c hoists it, since the object loop has 467 insns at
- * loop time against a limit of 468, so retail's loop was larger at that
- * point. Retail updates map_placed_frame_counter through an address
- * register, the code of a struct member (King's Field II has
- * scene_display_sys.map_placed_frame_counter++); here it is a plain s32.
  */
 ADDRESS(0x80040ae4, 0xff0)
 void render_scene_and_update_resources(void)
@@ -3330,6 +3320,7 @@ void render_scene_and_update_resources(void)
     s32 now;
     s32 near;
     s32 dist;
+    s32 width;
     s32 volume;
     SoundEffect *sound;
     u16 id;
@@ -3402,18 +3393,21 @@ void render_scene_and_update_resources(void)
     }
     rec = map_objects_slots.objects;
     scratch->draw.count.clut = 0;
-    for (i = 395; i != -1; rec++, i--) {
+    i = 395;
+    while (i != -1) {
         /* The frame keeps 16 unused bytes here, after model: King's Field II
          * builds the rotation in an SVECTOR beside one unreferenced SVECTOR,
          * and this version builds it in the scratchpad. */
         SVECTOR rotation;
         SVECTOR unused;
+        s16 action;
 
         if (rec->object_id == 0xff) {
-            continue;
+            goto next_object;
         }
         rec->flags &= 0x7f;
-        switch (rec->action) {
+        action = rec->action;
+        switch (action) {
         case 0xf2:
             if (map_cell_visible(&rec->pos, rec->arg.m.radius_x, rec->arg.m.radius_z) == 0) {
                 break;
@@ -3465,14 +3459,12 @@ void render_scene_and_update_resources(void)
                 }
                 if (rec->arg.s.next_sound_frame - now < 0) {
                     rec->arg.s.next_sound_frame = now + rec->arg.s.repeat_delay_units * 6;
-                    /* One local carries each half extent, the fade distance
-                     * and finally the volume (King's Field II's shape). */
-                    volume = rec->arg.s.region_width << 10;
-                    near = cur_avatar_status.pos.vx - (volume + rec->pos.vx);
+                    width = rec->arg.s.region_width << 10;
+                    near = cur_avatar_status.pos.vx - (width + rec->pos.vx);
                     if (near < 0) {
                         near = -near;
                     }
-                    near = volume - near;
+                    near = width - near;
                     volume = rec->arg.s.region_depth << 10;
                     dist = cur_avatar_status.pos.vz - (volume + rec->pos.vz);
                     if (dist < 0) {
@@ -3567,6 +3559,9 @@ void render_scene_and_update_resources(void)
         case 0xe9:
             break;
         }
+    next_object:
+        rec++;
+        i--;
     }
     scratch->u.load.models[265] = 0;
     scratch->u.load.models[264] = 0;
@@ -3632,7 +3627,7 @@ void render_scene_and_update_resources(void)
             break;
         }
     }
-    placed = map_placed_entries;
+    placed = map_placed.entries;
     scratch->u.load.angle.vx = scratch->u.load.angle.vy = scratch->u.load.angle.vz = 0;
     scratch->draw.count.clut = 0;
     for (i = 127; i != -1; placed++, i--) {
@@ -3648,14 +3643,14 @@ void render_scene_and_update_resources(void)
                                &scratch->u.load.angle, NULL, NULL, &scene_display_sys.pitch_matrix,
                                placed->frame_index + 128, 0, 0x36, 0x1000, 5, 0);
         }
-        if (placed->frame_period != 0 && map_placed_frame_counter % placed->frame_period == 0) {
+        if (placed->frame_period != 0 && map_placed.frame_counter % placed->frame_period == 0) {
             placed->frame_index++;
             if (placed->frame_index >= placed->frame_count) {
                 placed->frame_index = 0;
             }
         }
     }
-    map_placed_frame_counter++;
+    map_placed.frame_counter++;
 }
 
 ADDRESS(0x80041ad4, 0x2c8)
@@ -4466,7 +4461,7 @@ void map_placed_expand_sources(MapPlacedSource *spawn)
     MapPlacedEntry *placed;
     s32 i;
 
-    placed = map_placed_entries;
+    placed = map_placed.entries;
     for (i = 127; i != -1; i--) {
         if (spawn->model_index != 0xffff) {
             placed->model_index = spawn->model_index;

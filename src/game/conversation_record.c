@@ -48,12 +48,6 @@ void conversation_records_initialize(void)
 
 /*
  * Marks slot of id's run used (3) and frees (0) the 0xff slots before it.
- *
- * Not exact: retail leaves the constants 3 and -1 inside the record loop.
- * loop.c moves a constant out only while threshold times savings times
- * lifetime is at least the loop's insn count, with the threshold at 52 less
- * 3 per move; retail's loop had 41 to 43 insns when loop.c ran and this
- * source has 36, so both are moved and three registers differ.
  */
 ADDRESS(0x800608ec, 0x124)
 void conversation_record_mark_page(u8 id, u8 slot)
@@ -63,6 +57,7 @@ void conversation_record_mark_page(u8 id, u8 slot)
     s32 n;
     u8 k;
     u8 c;
+    u16 record_id;
 
     t = conversation_records.records;
     n = 48;
@@ -79,10 +74,11 @@ void conversation_record_mark_page(u8 id, u8 slot)
         id = 0x20;
     }
     while (--n != -1) {
-        if (t->id == 0xff) {
+        record_id = t->id;
+        if (record_id == 0xff) {
             return;
         }
-        if (t->id == id) {
+        if (record_id == id) {
             p = conversation_records.page_states + slot + t->offset;
             *p = 3;
             k = 0;
