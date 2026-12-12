@@ -615,7 +615,7 @@ void display_initialize(void)
         scroll++;
     }
     scene_display_sys.tint.mode = 0xff;
-    map_placed_frame_counter = 0;
+    map_placed.frame_counter = 0;
     pool_reset();
     scene_display_sys.view_range = 13;
     scene_display_sys.unk15996 = 1;

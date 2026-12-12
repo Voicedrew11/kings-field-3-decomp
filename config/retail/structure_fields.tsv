@@ -542,6 +542,8 @@ MapPlacedSource	0x7	0x3	unk7	u8[3]	opaque	asm;map_placed_expand_sources 16-byte 
 MapPlacedSource	0xa	0x2	dz	s16	candidate	asm;map_placed_expand_sources 16-byte stride	WIP field name
 MapPlacedSource	0xc	0x2	dx	s16	candidate	asm;map_placed_expand_sources 16-byte stride	WIP field name
 MapPlacedSource	0xe	0x2	dy	s16	candidate	asm;map_placed_expand_sources 16-byte stride	WIP field name
+MapPlacedState	0x0	0x4	frame_counter	s32	supported	asm;display_initialize;render_scene_and_update_resources signed remainder and increment	One tick per render pass
+MapPlacedState	0x4	0xc00	entries	MapPlacedEntry[128]	supported	asm;map_placed_expand_sources;translate_active_world_positions	128 records of 24 bytes
 MapRect	0x0	0x1	x	u8	candidate	asm;menu_draw_revealed_map_rects/map_reveal_visited_rects 4-byte stride from map_rects, u8 x/y/w/h loads	WIP (game-e)
 MapRect	0x1	0x1	y	u8	candidate	asm;menu_draw_revealed_map_rects/map_reveal_visited_rects 4-byte stride from map_rects, u8 x/y/w/h loads	WIP (game-e)
 MapRect	0x2	0x1	w	u8	candidate	asm;menu_draw_revealed_map_rects/map_reveal_visited_rects 4-byte stride from map_rects, u8 x/y/w/h loads	WIP (game-e)

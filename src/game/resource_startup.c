@@ -177,7 +177,7 @@ void translate_active_world_positions(s32 dx, s32 dy, s32 dz)
         }
         c++;
     }
-    d = map_placed_entries;
+    d = map_placed.entries;
     l = 128;
     while (l--) {
         if (d->model_index != 0xffff) {

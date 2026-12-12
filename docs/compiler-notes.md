@@ -473,6 +473,13 @@ because the `SCRATCH->model` load for `part` is scheduled inside its life.
   statements on separate lines are one further apart, and matching movables
   (the same constant loaded at several places) add their savings and
   lifetimes.
+- **Widening a byte local.** In `conversation_record_mark_page`
+  (`0x800608ec`), loading the ID into a `u16` for both comparisons gives
+  a 38-insn loop with five moves in the loop dump. The threshold then
+  falls to 37, leaving both `3` and `-1` inside. The final load is still
+  `lbu`. In the object pass of `render_scene_and_update_resources`
+  (`0x80040ae4`), a `s16` local for the byte action similarly keeps the
+  three resource marks local to their cases.
 - **Moved once, counted double.** A register that an inner loop has already
   moved (`moved_once`) doubles `insn_count` for the rest of the outer loop's
   list, cumulatively, moved or not ("halved since already moved" in the `-dL`
@@ -609,6 +616,12 @@ jump2's `find_cross_jump` (`jump.c`) merges identical tails:
 ### Switches
 
 - Case bodies are emitted in source order.
+- **Switch inside a counted loop.** In `render_scene_and_update_resources`
+  (`0x80040ae4`), put the record advance and decrement at the bottom
+  of the `while` body. Moving them to the update clause of a `for` makes
+  reorg invert the `0xe5` test and fill the jump slot with the advance.
+  The separate width local in the sound case keeps the repeat-delay
+  calculation ahead of the width load.
 - The decision tree comes from `balance_case_nodes`: without a cost table
   (small values such as 1, 3, 4) three nodes split at the middle, and a dead
   `case N: break;` counts, moving the pivot without emitting a test
@@ -670,8 +683,12 @@ jump2's `find_cross_jump` (`jump.c`) merges identical tails:
   into the extension: `V` is set in another block (a narrow parameter), or
   the merged insn is refused. Within one block a plain byte load always
   merges, and the copy that is left (`a1 = P` with `P` in `a1`) is deleted.
-  `0x8005c308` has the surviving form at one argument (see
-  [Open mechanisms](#open-mechanisms)).
+  In `event_target_stream_execute` (`0x8005c308`) a different filler gives
+  the same effect. Set `posed = 1` after the call that starts the pose.
+  In the sched2 dump that assignment sits between the step load and its
+  stack argument store. The delay-slot pass moves it into the earlier
+  phase test, leaving `li a3,0xfff` before both argument loads. Both reads
+  of `script[1]` are ordinary byte reads.
 - **An odd update among shifts.** In a run of `p[n] <<= 3` updates sched1
   pipelines two loads ahead in `v0`/`v1`; four, six or eight updates keep
   source order and five come out as 1, 3, 2, 5, 4. A different update in
@@ -847,28 +864,3 @@ raw words where GAME narrows. The link and the archive frame are in
   which is committed with the baseline; `kf link --compare-only` rewrites the
   EXE block. Restore only the EXE block; never `git checkout README.md` after
   `kf bank`.
-
-## Open mechanisms
-
-Residues whose mechanism is known but whose source form is not:
-
-- `0x800608ec`: retail stops hoisting after four invariants. With the
-  threshold at 52 the record loop needs 41 to 43 insns at loop time; the
-  plain source has 36 (each narrow temporary for a loaded byte adds one).
-- `0x80040ae4`: reorg (`relax_delay_slots`) swaps the `0xe5` test with the
-  jump to the default case unless `mostly_true_jump` is non-zero; retail does
-  not swap, as if that branch left an inner loop (a `do { } while (0)` around
-  the loop body gives retail's branch but moves two saved registers). The
-  constant 1 of the three mark stores is hoisted here because the object loop
-  has 467 insns at loop time and the limit is 468.
-- `0x8005c308`: sched2 moves `li a3,0xfff` into a load-use gap that retail
-  leaves alone; retail's argument copy for `a1` was not a plain no-op there.
-  The first `actor_animation_seek_phase(obj, script[1], ...)` call matches
-  only when `script[1]` is loaded into a byte pseudo that combine cannot
-  merge into its extension, leaving `(set (reg:SI a1) (subreg:SI (reg:QI a1)
-  0))` for sched2. A volatile read of that one byte does it and makes the
-  function's listing equal to retail; the test of the same byte a few lines
-  earlier is not a volatile read in retail, and no plain form was found: a
-  `u8`, `u16` or `s16` local for the byte merges, and what would keep it (a
-  second use of the local, or a store between its load and the call) is not
-  in retail's block.
